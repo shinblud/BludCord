@@ -180,6 +180,6 @@ Dans `%APPDATA%\BludCord\plugins`, ou via *BludCord → Mes plugins → Ouvrir l
 <div align="center">
 <br />
 
-Créé avec ❤️ par **Shin**
+Créé avec par **Shin**
 
 </div>
