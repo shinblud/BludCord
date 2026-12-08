@@ -1,0 +1,50 @@
+{
+  "name": "bludcord-client",
+  "productName": "BludCord",
+  "version": "1.7.0",
+  "description": "BludCord : client Discord pour Windows, en français, avec plugins intégrés",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "dist": "node build.mjs && electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.bludcord.client",
+    "productName": "BludCord",
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BludCord",
+      "runAfterFinish": true,
+      "artifactName": "BludCord-Setup.exe"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.24.0",
+    "sucrase": "^3.35.1"
+  }
+}

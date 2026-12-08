@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>BludCord</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; user-select: none; }
+  .card {
+    position: absolute; inset: 18px; border-radius: 22px;
+    background: radial-gradient(120% 90% at 50% 0%, #2a0d14 0%, #121014 55%, #0b0a0d 100%);
+    box-shadow: 0 20px 60px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,60,90,.18);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    animation: card-in .5s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .logo-wrap { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+  .spin { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 5s linear infinite, fade .5s .6s both; opacity: 0; }
+  .logo { width: 112px; height: 112px; animation: logo-in .9s .15s cubic-bezier(.2,1.4,.4,1) both, pulse 1.8s 1.2s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(232,40,72,.5)); }
+  .name { display: flex; font-size: 40px; font-weight: 800; letter-spacing: 1px; color: #fff; }
+  .name span { opacity: 0; transform: translateY(14px); animation: letter .45s cubic-bezier(.2,.8,.2,1) forwards; }
+  .name .accent { color: #ff3355; }
+  .tag { color: #a99aa2; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; opacity: 0; animation: fade .6s 1.4s forwards; }
+  .bar { width: 220px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; opacity: 0; animation: fade .4s 1.2s forwards; }
+  .bar i { display: block; height: 100%; width: 40%; border-radius: 4px; background: linear-gradient(90deg, #ff3355, #ff8a5c); animation: load 1.2s 1.2s ease-in-out infinite; }
+  @keyframes card-in { from { opacity: 0; transform: scale(.94); } }
+  @keyframes logo-in { from { opacity: 0; transform: scale(.3) rotate(-30deg); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 50% { transform: scale(1.05); } }
+  @keyframes letter { to { opacity: 1; transform: none; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes load { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-wrap">
+      <svg class="spin" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff4d6a"/><stop offset="1" stop-color="#b0102e"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#g)" stroke-width="2.5" stroke-linecap="round">
+          <path d="M60 3 a57 57 0 0 1 57 57" />
+          <path d="M60 117 a57 57 0 0 1 -57 -57" opacity=".5"/>
+        </g>
+      </svg>
+      <img class="logo" src="logo-256.png" alt="">
+    </div>
+    <div class="name" id="name"></div>
+    <div class="bar"><i></i></div>
+    <div class="tag">Chargement de Discord</div>
+  </div>
+<script>
+  const word = "BludCord";
+  const el = document.getElementById("name");
+  [...word].forEach((ch, i) => {
+    const s = document.createElement("span");
+    s.textContent = ch;
+    if (i >= 4) s.className = "accent";
+    s.style.animationDelay = (0.55 + i * 0.07) + "s";
+    el.appendChild(s);
+  });
+</script>
+</body>
+</html>
