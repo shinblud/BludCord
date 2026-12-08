@@ -1,8 +1,5 @@
-// Point d'entrée injecté dans Discord. fakeVoice doit être importé en premier :
-// il pose ses patchs avant que Discord ouvre la passerelle et la caméra.
 import { FakeCamera, FakeDeafen, FakeStream } from "./plugins/fakeVoice";
 import { MicStereo, Stereo } from "./plugins/stereo";
-// Doit être prêt avant le chargement de BludCord+ (plugins TS/TSX enregistrés au démarrage).
 import "./core/vencordCompat";
 import { Native } from "./core/native";
 import { register, startEnabled } from "./core/plugins";
@@ -38,15 +35,13 @@ register(
 );
 
 (window as any).BludCord = {
-    version: "1.8.0",
+    version: "1.8.1",
     makePluginApi,
-    // Lecture seule, pour le diagnostic depuis la console.
     get: (url: string) => api("get", url),
     modules: () => ({ rest: !!Modules.RestAPI, flux: !!Modules.Flux, users: !!Modules.UserStore })
 };
 
 function boot() {
-    // Les plugins BludCord se gèrent dans la page Plugins de BludCord+ : la bibliothèque reste toujours active.
     if (Native && !Native.vencordLoaded) Native.setVencord(true).then(() => toast("Redémarre BludCord (Ctrl+R) pour afficher la page Plugins.", "info", 8000));
     startTitlebar();
     startFrenchify();

@@ -8,7 +8,7 @@ export interface MessageCtx {
 }
 
 export interface ChannelCtx {
-    guildId: string; // "@me" pour les DM et groupes
+    guildId: string;
     channelId: string;
     label: string;
 }
@@ -27,11 +27,9 @@ function install() {
     document.addEventListener("contextmenu", onContextMenu, true);
 }
 
-// Entrée dans le menu clic droit d'un message.
 export function addMessageMenuItem(id: string, p: MessageProvider) { msgProviders.set(id, p); install(); }
 export function removeMessageMenuItem(id: string) { msgProviders.delete(id); }
 
-// Entrée dans le menu clic droit d'un DM, d'un groupe ou d'un salon (liste de gauche).
 export function addChannelMenuItem(id: string, p: ChannelProvider) { chanProviders.set(id, p); install(); }
 export function removeChannelMenuItem(id: string) { chanProviders.delete(id); }
 
@@ -75,7 +73,6 @@ function onContextMenu(e: MouseEvent) {
         }
         if (++tries < 60) setTimeout(tick, 25);
     };
-    // setTimeout plutôt que requestAnimationFrame : fonctionne aussi fenêtre en arrière-plan.
     setTimeout(tick, 16);
 }
 

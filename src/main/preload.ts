@@ -6,8 +6,6 @@ import { detectFormat } from "../renderer/core/pluginAdapter";
 import { bundleFolder, compile, moduleBody } from "../shared/tsCompile";
 import { folderCode, folderEntry, folderSignature, listFolderFiles } from "../shared/folderPlugin";
 
-// Lecture d'un plugin en dossier : { "index.tsx": "...", "components.tsx": "...", "style.css": "..." }
-// Nom d'un plugin : un simple nom dans le dossier des plugins (jamais « .. » ni un chemin).
 const SAFE_NAME = /^[\w\-. ()À-ÿ]{1,80}$/;
 const safeName = (name: string) => SAFE_NAME.test(name) && path.basename(name) === name && name !== "." && name !== "..";
 
@@ -42,8 +40,6 @@ function compilePluginSource(code: string, file: string): { js: string } | { err
 
 const config = (ipcRenderer.sendSync("bludcord:get-config-sync") ?? { intro: false, vencord: false, pluginsDir: "" }) as { intro: boolean; vencord: boolean; pluginsDir: string };
 
-// Glisser-déposer : on retient ici les chemins des fichiers réellement déposés par l'utilisateur.
-// La page ne peut donc pas faire importer un fichier quelconque du disque en inventant un chemin.
 let dropped: { paths: string[]; at: number } = { paths: [], at: 0 };
 window.addEventListener("drop", e => {
     if (!e.isTrusted) return;
@@ -90,7 +86,6 @@ contextBridge.exposeInMainWorld("BludNative", {
     listPlugins: () => ipcRenderer.invoke("bludcord:plugins-list"),
     savePlugin: (oldFile: string | null, name: string, description: string, code: string, ext?: string) =>
         ipcRenderer.invoke("bludcord:plugins-save", oldFile, name, description, code, ext),
-    // Compilation TS / TSX / JSX (Sucrase) → JavaScript exécutable. Un dossier est assemblé en un module.
     compilePlugin: (code: string, file: string) => {
         if (!safeName(String(file))) return { error: "Nom de plugin invalide" };
         return compilePluginSource(String(code), String(file));
@@ -106,10 +101,7 @@ contextBridge.exposeInMainWorld("BludNative", {
     openPluginsFolder: () => ipcRenderer.invoke("bludcord:plugins-open-folder"),
     insertCss: (css: string) => ipcRenderer.invoke("bludcord:insert-css", css),
     removeCss: (key: string) => ipcRenderer.invoke("bludcord:remove-css", key),
-    // Exécute le code d'un plugin perso dans la page (hors CSP). Le résultat est rangé dans
-    // window.__bludUserPlugins[id] ; on ne renvoie ici que le succès ou l'erreur.
     runUserPlugin: async (id: string, code: string, lineOffset = 0) => {
-        // Vérification de syntaxe avant exécution, pour un message précis (ligne + cause).
         try { new vm.Script(`(function (api) {\n${String(code)}\n})`, { filename: String(id).slice(5) }); }
         catch (e: any) {
             const line = String(e?.stack ?? "").match(/:(\d+)\n/)?.[1];
@@ -132,8 +124,6 @@ contextBridge.exposeInMainWorld("BludNative", {
     reload: () => location.reload()
 });
 
-// Injection avant les scripts de Discord : d'abord BludCord+ (il patche webpack),
-// puis BludCord (patchs voix/médias, plugins).
 function inject(file: string) {
     try {
         const code = fs.readFileSync(path.join(__dirname, file), "utf8");
@@ -143,33 +133,33 @@ function inject(file: string) {
     }
 }
 
-// Plugins BludCord+ retirés de BludCord : surveillance d'autres personnes, spam,
-// contournement de règles de serveur ou de services payants.
 const BLOCKED = [
     "MessageNotifier", "FollowVoiceUser", "VoiceChannelLog",
     "RepeatMessages", "UniversalMention", "NoPushToTalk",
     "SpotifyCrack", "BetterYouTubeEmbeds", "BetterForwards", "Questify",
-    // Fenêtre « New Plugins » d'BludCord+ (en anglais, proposait aussi les plugins bloqués ci-dessus)
     "NewPluginsManager"
 ];
 
-// BludCord d'abord : ses patchs média/voix sont alors ceux que voient les plugins BludCord+.
+webFrame.executeJavaScript(`(() => { try {
+    const P = window.PublicKeyCredential;
+    if (P) P.isConditionalMediationAvailable = () => Promise.resolve(false);
+    const c = navigator.credentials;
+    if (c && c.get) { const g = c.get.bind(c); c.get = o => o && o.mediation === "conditional" ? new Promise(() => {}) : g(o); }
+} catch {} })();`);
+
 inject("renderer.js");
 
 if (config?.vencord) {
-    // 1) Force ces plugins désactivés AVANT le chargement (aucun patch ne sera appliqué).
     webFrame.executeJavaScript(`(() => { try {
         const b = ${JSON.stringify(BLOCKED)};
         const s = JSON.parse(localStorage.getItem("EquicordSettings") || "{}");
         const o = typeof s === "string" ? JSON.parse(s) : s;
         o.plugins = o.plugins || {};
         for (const n of b) o.plugins[n] = Object.assign({}, o.plugins[n], { enabled: false });
-        // Pas de badges BludCord+ / BludCord+ (logos) sur les profils.
         o.plugins.ShowBadgesInChat = Object.assign({}, o.plugins.ShowBadgesInChat, { showEquicordContributor: false, showEquicordDonor: false, showVencordContributor: false, showVencordDonor: false });
         localStorage.setItem("EquicordSettings", JSON.stringify(o));
     } catch (e) { console.error("[BludCord] garde Equicord", e); } })();`);
     inject(path.join("vencord", "browser.js"));
-    // 2) Les retire de la liste des plugins pour qu'ils ne puissent pas être activés.
     webFrame.executeJavaScript(`(() => { try {
         const p = window.Vencord && window.Vencord.Plugins && window.Vencord.Plugins.plugins;
         if (p) for (const n of ${JSON.stringify(BLOCKED)}) delete p[n];
@@ -177,8 +167,6 @@ if (config?.vencord) {
     registerEarlyVencordPlugins();
 }
 
-// Plugins personnels au format BludCord+ (TS / TSX / JS) : compilés et enregistrés dans BludCord+
-// AVANT le chargement de Discord, pour que leurs « patches » s'appliquent comme pour un plugin intégré.
 function registerEarlyVencordPlugins() {
     let enabled: Record<string, boolean> = {};
     try { enabled = JSON.parse(localStorage.getItem("bludcord:settings") || "{}").enabled || {}; } catch {}
@@ -196,7 +184,6 @@ function registerEarlyVencordPlugins() {
             try { list = listFolderFiles(root); } catch { continue; }
             const entry = folderEntry(list);
             if (!entry) continue;
-            // Même « code » que celui vu par la page (entrée + empreinte) : pas de recompilation inutile.
             code = folderCode(fs.readFileSync(path.join(root, entry), "utf8"), folderSignature(root, list));
         } else {
             try { code = fs.readFileSync(path.join(config.pluginsDir, file), "utf8"); } catch { continue; }

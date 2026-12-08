@@ -1,5 +1,3 @@
-// Barre de titre façon Discord desktop : la barre du haut de Discord (32 px) devient
-// la zone de déplacement de la fenêtre ; les boutons Windows sont superposés à droite.
 import { Native } from "./native";
 
 let lastColors = "";
@@ -11,7 +9,6 @@ function toHex(rgb: string): string | null {
     return "#" + [m[1], m[2], m[3]].map(n => Number(n).toString(16).padStart(2, "0")).join("");
 }
 
-// Couleur de fond réellement visible derrière un élément.
 function backgroundOf(el: Element | null): string | null {
     for (let e = el; e; e = e.parentElement) {
         const c = toHex(getComputedStyle(e).backgroundColor);
@@ -21,7 +18,6 @@ function backgroundOf(el: Element | null): string | null {
 }
 
 function findBar(): HTMLElement | null {
-    // elementsFromPoint : ignore notre propre bande de déplacement posée par-dessus.
     for (const hit of document.elementsFromPoint(innerWidth / 2, 12)) {
         if (hit === strip) continue;
         let e = hit as HTMLElement | null;
@@ -41,7 +37,6 @@ function update() {
         bar.classList.add("bc-titlebar");
         strip?.remove(); strip = null;
     } else if (!strip) {
-        // Pages sans barre Discord (connexion, chargement) : bande invisible pour déplacer la fenêtre.
         strip = document.createElement("div");
         strip.className = "bc-dragstrip";
         document.body.append(strip);

@@ -1,6 +1,3 @@
-// Traduit en français les textes des plugins BludCord+ (descriptions, options) une fois pour toutes.
-// Usage : node tools/translate_fr.mjs <strings.json> [sortie=vendor/bludcord-plus/fr.json]
-// strings.json : { strings: string[] } (extrait depuis la liste des plugins BludCord+ dans le client)
 import fs from "node:fs";
 
 const [, , input, output = "vendor/bludcord-plus/fr.json"] = process.argv;
@@ -24,7 +21,6 @@ async function gtx(text) {
     throw new Error("limite atteinte");
 }
 
-// Lots de lignes : une chaîne par ligne (les retours à la ligne internes sont protégés).
 const NL = " ⟦n⟧ ";
 let batch = [], size = 0, done = 0;
 async function flush() {

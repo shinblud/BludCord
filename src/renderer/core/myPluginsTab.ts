@@ -1,5 +1,3 @@
-// Gestionnaire « Mes plugins » : coller un script → plugin reconnu, adapté et ajouté.
-// Affiché en haut de la page Plugins (section BludCord des paramètres).
 import { Native } from "./native";
 import { detectMeta, FORMAT_LABEL } from "./pluginAdapter";
 import { pluginEnabled, setPluginEnabled } from "./plugins";
@@ -8,7 +6,6 @@ import { confirmDialog, h, toast } from "./ui";
 import { forgetVencordPlugin, getHealth, loadUserPlugins, onHealthChange, pluginIdOf, userPluginObject, userPlugins, type Health, type UserPluginInfo } from "./userPlugins";
 import { extensionFor } from "../../shared/tsCompile";
 
-// Libellé du format, avec le langage pour les plugins BludCord+ (TS / TSX).
 function formatLabel(format: keyof typeof FORMAT_LABEL, fileOrCode: string, isFile: boolean): string {
     if (format !== "vencord") return FORMAT_LABEL[format];
     const ext = isFile ? (fileOrCode.match(/\.(ts|tsx|jsx|js)$/i)?.[1] ?? "js").toLowerCase() : extensionFor(fileOrCode);
@@ -50,7 +47,6 @@ async function addFromCode(code: string): Promise<boolean> {
     if (!(await acceptRiskOnce())) return false;
     const meta = detectMeta(code);
     if (!meta.named) {
-        // Script sans nom : « Mon plugin 1 », « Mon plugin 2 »…
         const used = new Set(userPlugins().map(i => i.name.toLowerCase()));
         let n = 1; while (used.has(`mon plugin ${n}`)) n++;
         meta.name = `Mon plugin ${n}`;
@@ -66,7 +62,6 @@ async function addFromCode(code: string): Promise<boolean> {
         await loadUserPlugins();
         const p = userPluginObject(file);
         if (p) setPluginEnabled(p, true);
-        // Bilan après le démarrage
         setTimeout(() => {
             const hl = getHealth(pluginIdOf(file));
             if (hl.status === "ok") toast(`« ${meta.name} » ajouté (${formatLabel(hl.format, file, true)}) et fonctionne.`, "ok", 5000);
@@ -162,7 +157,6 @@ function renderRow(info: UserPluginInfo): HTMLElement {
     );
 }
 
-// Construit le gestionnaire dans « root ». Se met à jour tout seul tant qu'il est affiché.
 export function renderUserPluginsManager(root: HTMLElement) {
     const input = h("textarea", {
         class: "bc-code bc-up-input", spellcheck: "false", "aria-label": "Script du plugin",
@@ -181,7 +175,6 @@ export function renderUserPluginsManager(root: HTMLElement) {
     input.addEventListener("input", updateDetect);
     input.addEventListener("keydown", (e: KeyboardEvent) => { e.stopPropagation(); });
 
-    // Import de dossiers / fichiers (fenêtre de sélection ou glisser-déposer) puis activation.
     const finishImport = async (r: { imported: string[]; errors: string[]; canceled?: boolean }) => {
         if (r.canceled) return;
         for (const e of r.errors) toast("Import : " + e, "err", 7000);
@@ -231,13 +224,11 @@ export function renderUserPluginsManager(root: HTMLElement) {
         ),
         list
     );
-    // Glisser-déposer
     box.addEventListener("dragover", (e: DragEvent) => { e.preventDefault(); e.stopPropagation(); box.classList.add("bc-up-drop"); });
     box.addEventListener("dragleave", (e: DragEvent) => { if (!box.contains(e.relatedTarget as Node)) box.classList.remove("bc-up-drop"); });
     box.addEventListener("drop", async (e: DragEvent) => {
         e.preventDefault(); e.stopPropagation();
         box.classList.remove("bc-up-drop");
-        // Les chemins sont lus par BludCord lui-même (preload), jamais fournis par la page.
         const r = await Native.importDropped();
         if (!r.imported.length && !r.errors.length) { toast("Dépose des fichiers ou un dossier depuis l'Explorateur Windows.", "err"); return; }
         finishImport(r);
@@ -245,7 +236,7 @@ export function renderUserPluginsManager(root: HTMLElement) {
     root.append(box);
 
     refresh();
-    const timer = setInterval(() => { if (!root.isConnected) stop(); else refresh(); }, 30_000); // « depuis X min »
+    const timer = setInterval(() => { if (!root.isConnected) stop(); else refresh(); }, 30_000);
     const off = onHealthChange(() => { if (!root.isConnected) stop(); else refresh(); });
     function stop() { clearInterval(timer); off(); }
 }

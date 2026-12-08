@@ -1,4 +1,3 @@
-/* BludCord : styles injectés par le processus principal (insertCSS). */
 :root {
   --bc-accent: #e8284a;
   --bc-accent-2: #ff6b5c;
@@ -12,7 +11,6 @@
   --bc-warn: #f0b232;
 }
 
-/* ---------- Panneau ---------- */
 .bc-overlay {
   position: fixed; inset: 0; z-index: 100000;
   background: rgba(0,0,0,.6); backdrop-filter: blur(3px);
@@ -99,7 +97,6 @@
 .bc-btn-danger { background: var(--bc-accent); color: #fff; }
 .bc-btn-small { padding: 4px 10px; font-size: 12.5px; }
 
-/* ---------- Dialogue ---------- */
 .bc-dialog {
   width: min(440px, calc(100vw - 32px)); background: var(--bc-bg); color: var(--bc-text);
   border-radius: 12px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.6), inset 0 0 0 1px var(--bc-line);
@@ -109,7 +106,6 @@
 .bc-dialog p { margin: 0 0 18px; color: var(--bc-muted); line-height: 1.5; font-size: 14.5px; }
 .bc-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
-/* ---------- Notifications & tâches ---------- */
 #bc-toasts { position: fixed; right: 18px; bottom: 18px; z-index: 100003; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; font-family: var(--font-primary, "gg sans", "Segoe UI", sans-serif); }
 .bc-toast, .bc-job { pointer-events: auto; background: var(--bc-bg-2); color: var(--bc-text); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px var(--bc-line); animation: bc-slide .2s ease-out; }
 .bc-toast { padding: 10px 14px; max-width: 380px; font-size: 14px; line-height: 1.4; border-left: 3px solid var(--bc-accent); }
@@ -124,7 +120,6 @@
 .bc-job-ok .bc-job-fill { background: var(--bc-ok); }
 .bc-job-err .bc-job-fill { background: #f23f43; }
 
-/* ---------- Menu clic droit ---------- */
 .bc-menu-group { padding: 2px 0; }
 .bc-menu-item {
   display: flex; align-items: center; gap: 8px; margin: 2px 0; padding: 6px 8px; min-height: 32px; box-sizing: border-box;
@@ -138,7 +133,6 @@
 .bc-menu-danger { color: #f87171; }
 .bc-menu-danger:hover { background: #da373c; color: #fff; }
 
-/* ---------- Sélecteur ---------- */
 .bc-pick { width: min(560px, calc(100vw - 32px)); display: flex; flex-direction: column; max-height: calc(100vh - 64px); }
 .bc-pick p { margin-bottom: 12px; }
 .bc-pick-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
@@ -159,7 +153,6 @@
 .bc-pick-count { color: var(--bc-muted); font-size: 13px; }
 .bc-grow { flex: 1; }
 
-/* ---------- Mes plugins ---------- */
 .bc-mine-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
 .bc-mine-actions, .bc-mine-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .bc-mine-row-actions { margin-top: 10px; }
@@ -175,12 +168,10 @@
 .bc-help ul { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--bc-muted); }
 .bc-help code { color: var(--bc-text); background: var(--bc-bg-3); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
 
-/* ---------- Section BludCord (ex-Equicord) : éléments masqués ---------- */
 .bc-hidden { display: none !important; }
-.vc-plugins-source, .vc-addon-source { display: none !important; }        /* logo sur chaque plugin */
-.vc-settings-modal-link-button { display: none !important; }               /* « Site Internet » / « Source du code » */
+.vc-plugins-source, .vc-addon-source { display: none !important; }
+.vc-settings-modal-link-button { display: none !important; }
 
-/* ---------- Gestionnaire « Mes plugins » ---------- */
 .bc-up-wrap { margin-bottom: 16px; }
 .bc-up {
   display: flex; flex-direction: column; gap: 10px; padding: 16px;
@@ -223,7 +214,6 @@
 .bc-up-editor { width: min(760px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 12px; }
 .bc-up-editor .bc-code { min-height: 340px; }
 
-/* ---------- Multi-comptes ---------- */
 .bc-acc { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--bc-line); }
 .bc-acc:first-of-type { border-top: 0; }
 .bc-acc-dot { width: 10px; height: 10px; border-radius: 50%; background: #80848e; flex: none; }
@@ -231,32 +221,25 @@
 .bc-acc-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bc-acc-state { color: var(--bc-muted); font-size: 12.5px; margin-right: 6px; }
 
-/* ---------- Barre de titre (fenêtre sans cadre) ---------- */
 .bc-titlebar { -webkit-app-region: drag; }
 .bc-titlebar button, .bc-titlebar a, .bc-titlebar input, .bc-titlebar [role="button"],
 .bc-titlebar [class*="clickable"], .bc-titlebar [class*="button_"], .bc-titlebar [class*="backForwardButtons"],
 .bc-titlebar [class*="trailing_"] > * { -webkit-app-region: no-drag; }
-/* place pour les boutons réduire / agrandir / fermer (3 × 46 px) */
 .bc-titlebar [class*="trailing_"] { margin-right: 140px !important; }
 .bc-dragstrip { position: fixed; top: 0; left: 0; right: 140px; height: 32px; -webkit-app-region: drag; z-index: 2147483000; pointer-events: none; }
-/* rien de cliquable ne doit être « mangé » par la zone de déplacement */
 [class*="layerContainer"], [role="dialog"], [role="menu"], [class*="popout"], [class*="tooltip"],
 .bc-overlay, #bc-toasts { -webkit-app-region: no-drag; }
 
-/* ---------- Logo ---------- */
 .bc-brand-img { width: 28px; height: 28px; border-radius: 50%; display: block; flex: none; }
 .bc-brand-img-sm { width: 20px; height: 20px; margin-right: 8px; vertical-align: middle; display: inline-block; }
 
-/* ---------- Traduction ---------- */
 .bc-translation { margin: 4px 0 2px; padding: 6px 10px; border-left: 3px solid var(--bc-accent); background: rgba(232,40,74,.07); border-radius: 0 6px 6px 0; }
 .bc-tr-head { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--bc-accent-2); text-transform: uppercase; letter-spacing: .4px; }
 .bc-tr-close { background: none; border: 0; color: var(--bc-muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 2px; }
 .bc-tr-text { color: var(--text-normal, #dbdee1); font-size: 15px; line-height: 1.375; margin-top: 2px; white-space: pre-wrap; }
 
-/* ---------- Pseudo entre parenthèses ---------- */
 .bc-uname { color: var(--text-muted, #949ba4); font-weight: 400; margin-left: 2px; white-space: nowrap; }
 
-/* ---------- Entrée dans les paramètres ---------- */
 .bc-settings-entry { color: var(--bc-accent-2) !important; font-weight: 700 !important; }
 
 @keyframes bc-fade { from { opacity: 0; } }
@@ -264,7 +247,6 @@
 @keyframes bc-slide { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .bc-overlay, .bc-panel, .bc-dialog, .bc-toast, .bc-job { animation: none; } }
 
-/* ---------- Plugins BludCord (page Plugins) ---------- */
 .bc-bi { margin-bottom: 12px; }
 .bc-bi-row {
   display: flex; flex-direction: column; gap: 10px; padding: 12px;
@@ -275,7 +257,6 @@
 .bc-bi-line .bc-switch { margin-top: 2px; }
 .bc-bi-tool { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 8px; background: var(--background-base-lower, var(--bc-bg-2)); }
 
-/* ---------- Mises à jour ---------- */
 .bc-update-pill {
   position: fixed; top: 4px; left: 64px; z-index: 100001; height: 24px; padding: 0 10px 0 8px;
   display: flex; align-items: center; gap: 6px; border: 0; border-radius: 12px; cursor: pointer;

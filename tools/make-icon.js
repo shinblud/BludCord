@@ -1,4 +1,3 @@
-// Génère assets/icon.png (256x256) à partir du logo SVG. Lancer : npx electron tools/make-icon.js
 const { app, BrowserWindow } = require("electron");
 const fs = require("fs");
 const path = require("path");

@@ -1,4 +1,3 @@
-// Plugins en dossier : liste des fichiers et empreinte, identiques côté principal et preload.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -22,12 +21,10 @@ export function folderEntry(files: string[]): string | null {
     return code.length === 1 ? code[0] : null;
 }
 
-// Empreinte : un changement dans n'importe quel fichier relance le plugin.
 export function folderSignature(root: string, files: string[]): string {
     return files.map(f => { const s = fs.statSync(path.join(root, f)); return `${f}:${s.size}:${Math.round(s.mtimeMs)}`; }).join("|");
 }
 
-// « Code » d'un plugin en dossier tel que vu par BludCord : fichier d'entrée + empreinte.
 export function folderCode(entryCode: string, sig: string): string {
     return `${entryCode}\n// @bludsig ${sig}`;
 }

@@ -1,5 +1,3 @@
-// Nettoyage du compte : messages (DM, groupes, salons), amis, groupes, conversations privées.
-// Sélection dans une fenêtre dédiée, confirmation, exécution lente avec bouton Arrêter.
 import { api, currentLocation, errMsg, myId, sleep } from "../core/api";
 import { addChannelMenuItem, addMessageMenuItem, removeChannelMenuItem, removeMessageMenuItem } from "../core/messageMenu";
 import { pickItems, type PickItem } from "../core/picker";
@@ -20,14 +18,12 @@ async function runJob(title: string, fn: (ctl: Ctl, st: JobStatus) => Promise<st
     finally { job = null; }
 }
 
-// ---------- Données ----------
 const userName = (u: any) => u?.global_name || u?.username || "Utilisateur";
 const userAvatar = (u: any) => u?.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64` : null;
 const groupName = (c: any) => c.name || (c.recipients ?? []).map(userName).join(", ") || "Groupe sans nom";
 
 async function loadPrivateChannels() {
     const list: any[] = await api("get", "/users/@me/channels");
-    // Plus récents d'abord (les identifiants Discord sont chronologiques).
     return list.sort((a, b) => (BigInt(b.last_message_id ?? 0) > BigInt(a.last_message_id ?? 0) ? 1 : -1));
 }
 
@@ -42,12 +38,8 @@ function channelItem(c: any): PickItem {
     };
 }
 
-// ---------- Suppression de messages ----------
-// Types de messages que l'auteur peut supprimer (normal, épinglage, réponse, commandes...).
 const DELETABLE = new Set([0, 6, 19, 20, 21, 23, 24, 46]);
 
-// Parcourt l'historique du plus récent au plus ancien (fiable même si la recherche
-// Discord n'a pas encore indexé la conversation).
 async function* myMessages(channel: string, me: string, ctl: Ctl, onScan: (n: number) => void) {
     let before: string | undefined;
     let scanned = 0;
@@ -83,7 +75,7 @@ async function deleteMessagesIn(locs: Loc[]) {
             for await (const m of myMessages(loc.channel, me, ctl, n => { scanned = n; st.update(prefix + `${here} supprimé(s) · ${scanned} messages parcourus`); })) {
                 if (ctl.stop) break;
                 try { await api("del", `/channels/${loc.channel}/messages/${m.id}`); here++; deleted++; }
-                catch { /* message non supprimable : on passe */ }
+                catch { }
                 st.update(prefix + `${here} supprimé(s) · ${scanned} messages parcourus`);
                 await sleep(1100);
             }
@@ -113,7 +105,6 @@ async function pickConversationsForMessages() {
     deleteMessagesIn(locs);
 }
 
-// ---------- Amis / groupes / DM ----------
 async function bulkRemove(o: {
     title: string; pickTitle: string; pickDesc: string; okLabel: string; confirmBody: (n: number) => string;
     items: PickItem[]; remove: (id: string) => Promise<void>; delay: number; noneText: string;

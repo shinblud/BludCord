@@ -1,5 +1,3 @@
-// Multi-comptes : garde d'autres comptes connectés (donc « en ligne ») dans des fenêtres
-// Discord cachées et isolées, pendant que tu utilises un seul compte dans BludCord.
 import { Native } from "../core/native";
 import type { Plugin } from "../core/plugins";
 import { confirmDialog, h, toast } from "../core/ui";

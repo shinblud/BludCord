@@ -1,6 +1,3 @@
-// Mises à jour de BludCord : on lit la dernière « Release » publiée sur GitHub (shinblud/BludCord),
-// on télécharge son installateur BludCord-Setup.exe, on le vérifie, puis on l'installe en silencieux
-// et BludCord redémarre tout seul sur la nouvelle version.
 import { app, net } from "electron";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -8,10 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const REPO = "shinblud/BludCord";
-// Nom de l'installateur dans la Release : « BludCord-Setup.exe » ou « BludCord-Setup-1.8.0.exe ».
 const ASSET = /^BludCord[-_. ]?Setup([-_ ]v?\d+(\.\d+)*)?\.exe$/i;
 const UA = { "User-Agent": "BludCord-Updater", Accept: "application/vnd.github+json" };
-// L'installateur ne peut venir que de GitHub (adresse de téléchargement et redirection).
 const ALLOWED_HOSTS = /^(github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)$/;
 
 export interface UpdateInfo {
@@ -49,7 +44,6 @@ export async function checkForUpdate(): Promise<UpdateInfo> {
     return { current, available: true, version, notes: latest.notes, size: latest.size };
 }
 
-// Télécharge puis lance l'installation. onProgress reçoit une fraction entre 0 et 1.
 export async function downloadAndInstall(onProgress: (pct: number) => void): Promise<void> {
     if (busy) throw new Error("Mise à jour déjà en cours");
     if (!latest) await checkForUpdate();
@@ -79,12 +73,10 @@ export async function downloadAndInstall(onProgress: (pct: number) => void): Pro
         }
         await new Promise<void>((ok, ko) => out.end((e?: Error | null) => e ? ko(e) : ok()));
 
-        // Vérifications : taille annoncée par GitHub et empreinte SHA-256 quand GitHub la fournit.
         if (rel.size && got !== rel.size) { fs.rmSync(file, { force: true }); throw new Error("Fichier incomplet, réessaie"); }
         if (rel.sha256 && hash.digest("hex") !== rel.sha256) { fs.rmSync(file, { force: true }); throw new Error("Fichier corrompu, réessaie"); }
 
         onProgress(1);
-        // Installation silencieuse, puis l'installateur relance BludCord (--force-run).
         spawn(file, ["/S", "--force-run"], { detached: true, stdio: "ignore", windowsHide: true }).unref();
         setTimeout(() => app.quit(), 400);
     } finally {

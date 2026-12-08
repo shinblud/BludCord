@@ -1,12 +1,6 @@
-// Compatibilité avec les plugins BludCord+ / BludCord+ (TS, TSX, JS) :
-//  - window.__bludRequire : les imports (@utils/*, @api/*, @webpack, @components/*, react…) pointent
-//    vers le BludCord+ chargé dans BludCord
-//  - window.__bludRegisterVencordPlugin : enregistre le plugin dans BludCord+ (réglages, flux, menus,
-//    commandes, patches) ; installé dès l'injection, avant le chargement de Discord.
 const V = () => (window as any).Vencord;
 const missing = new Set<string>();
 
-// Enumérations de @utils/types (valeurs identiques à BludCord+).
 const OptionType = { STRING: 0, NUMBER: 1, BIGINT: 2, BOOLEAN: 3, SELECT: 4, SLIDER: 5, COMPONENT: 6, CUSTOM: 7 };
 const StartAt = { Init: "Init", DOMContentLoaded: "DOMContentLoaded", WebpackReady: "WebpackReady" };
 const ReporterTestable = { None: 1, Start: 2, Patches: 4, FluxEvents: 8, ContextMenu: 16 };
@@ -24,7 +18,6 @@ function esm(named: Record<string, any>, def?: any) {
     });
 }
 
-// Tout ce qui est exposé par BludCord+, à plat (pour les imports inconnus).
 function everything() {
     const v = V();
     return new Proxy({}, {
@@ -74,7 +67,6 @@ export function bludRequire(name: string): any {
 
 export function missingImports() { return [...missing]; }
 
-// Enregistre un plugin BludCord+ dans BludCord.
 export function registerVencordPlugin(p: any, file: string, enabled: boolean, early: boolean): string[] {
     const v = V();
     if (!p || typeof p !== "object" || !p.name) throw new Error("Le plugin doit exporter « export default definePlugin({ name, … }) ».");
@@ -110,9 +102,6 @@ export function unregisterVencordPlugin(name: string) {
     delete v.Plugins.plugins[name];
 }
 
-// ---------- CSS des plugins en dossier ----------
-// « import "./style.css" » : activé automatiquement tant que le plugin tourne.
-// « import style from "./style.css?managed" » : renvoie le nom du style ; le plugin appelle enableStyle(style).
 const pluginStyles = new Map<string, { name: string; auto: boolean }[]>();
 
 function pluginCss(pluginId: string, file: string, source: string, managed: boolean) {

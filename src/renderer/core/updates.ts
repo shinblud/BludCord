@@ -1,24 +1,21 @@
-// Mises à jour côté interface : vérification automatique, petit bouton « Mise à jour » en haut
-// de la fenêtre, et fenêtre avec les nouveautés + barre de progression.
 import { Native } from "./native";
 import { h, toast } from "./ui";
 
 type Info = Awaited<ReturnType<NonNullable<typeof Native>["checkUpdate"]>>;
 
 const FIRST_CHECK_MS = 10_000;
-const EVERY_MS = 3 * 60 * 60 * 1000; // toutes les 3 h
+const EVERY_MS = 3 * 60 * 60 * 1000;
 
 let pill: HTMLElement | null = null;
 let announced = "";
 let dialogOpen = false;
 
-// Notes de version GitHub (Markdown) → texte lisible, sans HTML.
 function plainNotes(md: string): string {
     return md
         .replace(/\r/g, "")
-        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")          // images
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")       // liens → texte
-        .replace(/^#{1,6}\s*/gm, "")                   // titres
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/^#{1,6}\s*/gm, "")
         .replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, "$1$2")
         .replace(/`([^`]+)`/g, "$1")
         .replace(/^\s*[-*]\s+/gm, "• ")

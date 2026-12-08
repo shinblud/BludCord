@@ -1,4 +1,3 @@
-// Accès aux modules internes de Discord (API REST, Flux, stores).
 let req: any = null;
 
 function getReq(): any {
@@ -41,7 +40,6 @@ function lazy(key: string, filter: (m: any) => boolean) {
 
 const fn = (m: any, ...keys: string[]) => keys.every(k => typeof m?.[k] === "function");
 
-// Si BludCord+ est chargé, on utilise ses modules Discord (fiables et à jour).
 const common = (name: string) => {
     try { return (window as any).Vencord?.Webpack?.Common?.[name] ?? null; } catch { return null; }
 };

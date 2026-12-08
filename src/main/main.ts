@@ -6,7 +6,6 @@ import { FOLDER_FILE, folderCode, folderEntry, folderSignature, listFolderFiles 
 import fs from "node:fs";
 import path from "node:path";
 
-// Identité d'un Chrome classique, alignée sur la vraie version de Chromium embarquée (pas de décalage détectable).
 const UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome.split(".")[0]}.0.0.0 Safari/537.36`;
 const DISCORD_HOST = /(^|\.)(discord\.com|discordapp\.com|discord\.gg|discordapp\.net|discord\.media|discordcdn\.com)$/;
 const VIDEO_HOST = /(^|\.)(youtube\.com|youtu\.be|tiktok\.com)$/;
@@ -14,7 +13,6 @@ const VIDEO_HOST = /(^|\.)(youtube\.com|youtu\.be|tiktok\.com)$/;
 let splash: BrowserWindow | null = null;
 let win: BrowserWindow | null = null;
 
-// ---------- Config ----------
 const configPath = () => path.join(app.getPath("userData"), "bludcord.json");
 type Account = { id: string; name: string };
 type Config = { intro: boolean; vencord: boolean; accounts: Account[]; accountsOn: boolean };
@@ -36,7 +34,6 @@ function openExternal(url: string) {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url);
 }
 
-// ---------- Fenêtres ----------
 function createSplash() {
     splash = new BrowserWindow({
         width: 560, height: 360, frame: false, transparent: true, resizable: false,
@@ -52,8 +49,6 @@ function createMain(withIntro: boolean) {
         width: 1280, height: 820, minWidth: 940, minHeight: 520,
         show: !withIntro, backgroundColor: "#1e1f22", title: "BludCord", icon: path.join(__dirname, "icon.png"),
         autoHideMenuBar: true,
-        // Pas de barre Windows : la barre du haut de Discord sert de barre de titre,
-        // avec les boutons natifs réduire / agrandir / fermer superposés à droite.
         titleBarStyle: "hidden",
         titleBarOverlay: { color: "#121214", symbolColor: "#dbdee1", height: 32 },
         webPreferences: {
@@ -72,12 +67,10 @@ function createMain(withIntro: boolean) {
     win.webContents.on("will-navigate", (e, url) => {
         if (!isDiscord(url)) { e.preventDefault(); openExternal(url); }
     });
-    // Une redirection serveur ne doit pas non plus emmener la fenêtre (et son accès à BludNative) hors de Discord.
     win.webContents.on("will-redirect", (e, url) => {
         if (e.isMainFrame && !isDiscord(url)) { e.preventDefault(); openExternal(url); }
     });
 
-    // Menu clic droit natif (barre d'écriture, champs de texte, texte sélectionné) : Discord web n'en a pas.
     win.webContents.on("context-menu", (_e, params) => {
         const wc = win!.webContents;
         const items: Electron.MenuItemConstructorOptions[] = [];
@@ -115,7 +108,6 @@ function createMain(withIntro: boolean) {
     });
 
     win.on("page-title-updated", (e) => { e.preventDefault(); win?.setTitle("BludCord"); });
-    // La fenêtre principale fermée = BludCord se ferme (y compris les comptes en arrière-plan).
     win.on("closed", () => { win = null; quitting = true; app.quit(); });
 
     win.loadURL("https://discord.com/app");
@@ -147,10 +139,7 @@ function createMain(withIntro: boolean) {
     Menu.setApplicationMenu(menu);
 }
 
-// ---------- CSP : autorise les services utilisés par les plugins BludCord+ ----------
-// Liste reprise de la configuration officielle d'BludCord+ (src/main/csp), GPL-3.0.
 const C = ["connect-src"], I = [...C, "img-src"], CSS = ["style-src", "font-src"];
-// Sécurité : aucun script externe dans la page (CDN publics = n'importe qui peut y publier du code).
 const IM = [...I, "media-src"], IC = [...I, ...CSS], IMC = [...IM, ...CSS], ISC = [...IC, "worker-src"];
 const CSP_ALLOW: Record<string, string[]> = {
     "*.github.io": IC, "github.com": IMC, "raw.githubusercontent.com": IMC, "*.gitlab.io": IC, "gitlab.com": IC,
@@ -184,18 +173,16 @@ function patchCsp(value: string): string {
     for (const [host, directives] of Object.entries(CSP_ALLOW)) {
         for (const d of directives) {
             const list = dirs.get(d) ?? (dirs.has("default-src") ? [...dirs.get("default-src")!] : null);
-            if (!list) continue; // directive absente et pas de default-src : déjà tout autorisé
+            if (!list) continue;
             if (!list.includes(host)) list.push(host);
             dirs.set(d, list);
         }
     }
-    // Logo BludCord intégré en data: (images uniquement).
     const img = dirs.get("img-src");
     if (img && !img.includes("data:")) img.push("data:");
     return [...dirs.entries()].map(([k, v]) => [k, ...v].join(" ")).join("; ");
 }
 
-// ---------- Permissions & partage d'écran ----------
 function setupSession() {
     const ses = session.defaultSession;
     const allowed = new Set(["media", "notifications", "fullscreen", "clipboard-sanitized-write", "clipboard-read", "display-capture"]);
@@ -205,12 +192,9 @@ function setupSession() {
     });
     ses.setPermissionCheckHandler((_wc, perm, origin) => allowed.has(perm) && isDiscord(origin || ""));
 
-    // Garde en mémoire (jamais sur disque) l'en-tête d'auth des requêtes de la page,
-    // pour les appels API de secours des outils BludCord.
     ses.webRequest.onBeforeSendHeaders({ urls: ["https://discord.com/api/*"] }, (d, cb) => {
         const hd = d.requestHeaders;
         const get = (k: string) => hd[k] ?? hd[k.toLowerCase()];
-        // On ne copie que des requêtes de Discord lui-même (pas les nôtres, marquées).
         if (get("Authorization") && !get("X-BludCord")) {
             const keep: Record<string, string> = {};
             for (const k of ["Authorization", "X-Super-Properties", "X-Discord-Locale", "X-Discord-Timezone", "X-Debug-Options"]) {
@@ -223,7 +207,6 @@ function setupSession() {
         cb({ requestHeaders: hd });
     });
 
-    // Pas de badges BludCord+ / BludCord+ (donateurs, contributeurs) : leurs listes ne sont pas chargées.
     ses.webRequest.onBeforeRequest({ urls: ["https://badges.vencord.dev/*", "https://badge.equicord.org/*", "https://badges.equicord.org/*"] },
         (_d, cb) => cb({ cancel: true }));
 
@@ -239,7 +222,6 @@ function setupSession() {
         cb({ responseHeaders: headers });
     });
 
-    // Partage d'écran : toujours demander quoi partager (jamais de capture silencieuse).
     ses.setDisplayMediaRequestHandler(async (req, cb) => {
         try {
             if (!isDiscord(req.frame?.url ?? "") || !win || win.isDestroyed()) return cb({});
@@ -265,9 +247,6 @@ function setupSession() {
     });
 }
 
-// ---------- IPC ----------
-// Seule la page Discord de la fenêtre principale (cadre principal) peut appeler BludCord.
-// Ni les fenêtres des autres comptes, ni un iframe, ni une page hors Discord.
 function trusted(e: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent): boolean {
     const f = e.senderFrame;
     return !!win && !win.isDestroyed() && e.sender === win.webContents && !!f && f === e.sender.mainFrame && isDiscord(f.url);
@@ -288,14 +267,12 @@ async function translate(text: string, lang: string) {
 
     let result: { text: string; source: string } | null = null;
     let lastErr = "";
-    // Source 1 : Google Translate (gtx)
     try {
         const res = await net.fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl=${encodeURIComponent(tl)}&q=${q}`);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data: any = await res.json();
         result = { text: (data?.[0] ?? []).map((c: any[]) => c?.[0] ?? "").join(""), source: String(data?.[2] ?? "?") };
     } catch (e) { lastErr = String((e as Error).message); }
-    // Source 2 (secours) : point d'accès de l'extension Chrome de Google
     if (!result) {
         try {
             const res = await net.fetch(`https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=${encodeURIComponent(tl)}&q=${q}`);
@@ -314,7 +291,6 @@ async function translate(text: string, lang: string) {
 }
 const translateCache = new Map<string, { text: string; source: string }>();
 
-// Vérifie l'empreinte SHA-256 d'un exécutable téléchargé avant de l'utiliser.
 const sha256 = (b: Buffer) => createHash("sha256").update(b).digest("hex");
 async function expectedHash(url: string, fileName: string | null): Promise<string> {
     const res = await net.fetch(url);
@@ -344,8 +320,6 @@ async function ensureYtDlp(progress: (s: string) => void) {
     return p;
 }
 
-// ffmpeg (build « essentials » de gyan.dev, lié depuis ffmpeg.org) : nécessaire pour
-// assembler vidéo + audio, YouTube ne fournissant plus de fichiers déjà assemblés.
 function ffmpegPath() { return path.join(app.getPath("userData"), "bin", "ffmpeg.exe"); }
 
 async function ensureFfmpeg(progress: (s: string, pct?: number) => void): Promise<string | null> {
@@ -413,10 +387,8 @@ function downloadVideo(sender: Electron.WebContents, url: string): Promise<{ fol
 
         const ffmpeg = await ensureFfmpeg((t, pct) => send(t, pct));
         const args = ffmpeg
-            // H.264 (avc1) en priorité : lisible par tous les lecteurs et par Discord.
             ? ["-f", "bv*[vcodec^=avc1]+ba[ext=m4a]/bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b", "-S", "vcodec:h264,res,acodec:m4a",
                 "--merge-output-format", "mp4", "--ffmpeg-location", ffmpeg]
-            // Sans ffmpeg : formats déjà assemblés (YouTube via d'autres clients, souvent 360p max).
             : ["-f", "b[ext=mp4]/b", "--extractor-args", "youtube:player_client=web_safari,ios,android_vr,default"];
         args.push(
             "--no-playlist", "--newline", "--no-mtime",
@@ -461,18 +433,14 @@ async function saveEmojis(guildName: string, emojis: { id: string; name: string;
     return { folder, count: ok };
 }
 
-// En-têtes que le client Discord envoie lui-même (gardés en mémoire uniquement).
-// La page s'en sert pour que ses appels soient identiques à ceux de Discord.
 let discordHeaders: Record<string, string> | null = null;
 
-// ---------- Multi-comptes : fenêtres Discord cachées, une session isolée par compte ----------
 let quitting = false;
 const accWindows = new Map<string, BrowserWindow>();
 const accState = new Map<string, { loggedIn: boolean; name?: string }>();
 
 function notifyAccounts() { win?.webContents.send("bludcord:accounts-changed"); }
 
-// Lit le nom affiché dans le panneau utilisateur (en bas à gauche) de la fenêtre du compte.
 const READ_ACCOUNT_JS = `(() => {
     if (!location.pathname.startsWith("/channels")) return { loggedIn: false };
     const btn = document.querySelector('button[aria-label="Paramètres utilisateur"], button[aria-label="User Settings"]');
@@ -495,17 +463,14 @@ function openAccountWindow(acc: Account, show: boolean) {
         webPreferences: { partition: "persist:" + acc.id, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
     });
     w.webContents.setUserAgent(UA);
-    // Fenêtre cachée : jamais de micro, caméra ou capture d'écran.
     w.webContents.session.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === "notifications" ? false : perm === "fullscreen"));
     w.webContents.setWindowOpenHandler(({ url }) => { openExternal(url); return { action: "deny" }; });
     w.webContents.on("will-navigate", (e, url) => { if (!isDiscord(url)) { e.preventDefault(); openExternal(url); } });
-    // Fermer la fenêtre la masque seulement : le compte reste en ligne.
     w.on("close", e => { if (!quitting && accWindows.get(acc.id) === w) { e.preventDefault(); w.hide(); } });
     w.on("closed", () => { if (accWindows.get(acc.id) === w) accWindows.delete(acc.id); accState.delete(acc.id); notifyAccounts(); });
     w.loadURL("https://discord.com/app");
     accWindows.set(acc.id, w);
 
-    // Surveille la connexion ; dès que le compte est connecté pendant l'ajout, on masque la fenêtre.
     let wasLogged = false;
     const timer = setInterval(async () => {
         if (w.isDestroyed()) { clearInterval(timer); return; }
@@ -519,7 +484,7 @@ function openAccountWindow(acc: Account, show: boolean) {
             }
             if (s.loggedIn && !wasLogged) { wasLogged = true; if (w.isVisible() && show) setTimeout(() => !w.isDestroyed() && w.hide(), 2500); }
             notifyAccounts();
-        } catch { /* page en cours de chargement */ }
+        } catch { }
     }, 4000);
     return w;
 }
@@ -556,7 +521,6 @@ function setupAccountsIpc() {
         if (w && !w.isDestroyed()) w.destroy();
         cfg.accounts = cfg.accounts.filter(a => a.id !== id);
         writeConfig(cfg);
-        // Efface la session de ce compte (déconnexion locale, aucune donnée gardée).
         await session.fromPartition("persist:" + id).clearStorageData().catch(() => {});
         notifyAccounts();
     });
@@ -566,11 +530,9 @@ function setupAccountsIpc() {
     });
 }
 
-// ---------- Plugins personnels (fichiers .js dans %APPDATA%\BludCord\plugins) ----------
 const pluginsDir = () => path.join(app.getPath("userData"), "plugins");
 const EXAMPLE = `// @name Exemple
 // @description Plugin d'exemple : ajoute « Copier l'identifiant » au clic droit des messages.
-// Un plugin renvoie un objet { start(), stop() }. L'objet « api » donne accès aux outils BludCord.
 
 return {
     start() {
@@ -580,9 +542,7 @@ return {
             api.toast("Identifiant copié : " + ctx.messageId, "ok");
         });
     },
-    stop() {
-        // Les entrées de menu, abonnements, styles et minuteurs créés via api sont retirés automatiquement.
-    }
+    stop() {}
 };
 `;
 
@@ -601,7 +561,6 @@ function safePluginFile(file: string): string {
     return path.join(pluginsDir(), base);
 }
 
-// Plugins acceptés : .js, .jsx, .ts, .tsx
 const PLUGIN_FILE = /^[\w\-. ()À-ÿ]{1,80}\.(js|jsx|ts|tsx)$/i;
 
 function parsePlugin(file: string, code: string) {
@@ -609,7 +568,6 @@ function parsePlugin(file: string, code: string) {
     return { file, name: meta("name") || file.replace(/\.(js|jsx|ts|tsx)$/i, ""), description: meta("description") || "", code };
 }
 
-// ---------- Plugins en dossier (index.tsx + components.tsx + style.css + README.md…) ----------
 const FOLDER_NAME = /^[\w\-. ()À-ÿ]{1,80}$/;
 const MAX_FOLDER_BYTES = 8 * 1024 * 1024;
 
@@ -658,7 +616,6 @@ function copyFolder(src: string, dest: string) {
     return files;
 }
 
-// Importe des dossiers ou des fichiers choisis par l'utilisateur dans le dossier des plugins.
 function importPaths(paths: string[]): { imported: string[]; errors: string[] } {
     const dir = ensurePluginsDir();
     const imported: string[] = [], errors: string[] = [];
@@ -679,13 +636,10 @@ function importPaths(paths: string[]): { imported: string[]; errors: string[] } 
     if (looseFiles.length) {
         const code = looseFiles.filter(f => /\.(tsx|ts|jsx|js)$/i.test(f));
         if (looseFiles.length === 1 && code.length === 1) {
-            // Un seul fichier de code : plugin d'un seul fichier.
             const base = path.basename(code[0]).replace(/[^\w\-. ()À-ÿ]/g, "_");
             fs.copyFileSync(code[0], safePluginFile(base));
             imported.push(base);
         } else if (code.length) {
-            // Plusieurs fichiers (index.tsx, components.tsx, style.css…) : regroupés dans un dossier
-            // portant le nom de leur dossier d'origine.
             const names = looseFiles.map(f => path.basename(f));
             if (!folderEntry(names)) errors.push("Plusieurs fichiers choisis mais aucun index.tsx / index.ts / index.js parmi eux");
             else {
@@ -709,11 +663,10 @@ function setupIpc() {
             try {
                 if (e.isFile() && PLUGIN_FILE.test(e.name)) out.push(parsePlugin(e.name, fs.readFileSync(path.join(dir, e.name), "utf8")));
                 else if (e.isDirectory() && FOLDER_NAME.test(e.name)) { const f = parseFolder(e.name); if (f) out.push(f); }
-            } catch { /* fichier illisible : ignoré */ }
+            } catch { }
         }
         return out;
     });
-    // Glisser-déposer : le preload ne transmet que des chemins de fichiers réellement déposés.
     handle("bludcord:plugins-import", (_e, paths: string[]) => importPaths((Array.isArray(paths) ? paths : []).map(String).filter(p => path.isAbsolute(p))));
     handle("bludcord:plugins-pick", async (e, mode: "folder" | "files") => {
         const w = BrowserWindow.fromWebContents(e.sender) ?? undefined;
@@ -756,14 +709,12 @@ function setupIpc() {
 
     handle("bludcord:api-headers", () => discordHeaders);
     handle("bludcord:translate", (_e, text: string, lang: string) => translate(text, lang));
-    // Couleurs des boutons de fenêtre, alignées sur le thème Discord.
     ipcMain.on("bludcord:titlebar-colors", (e, bg: string, fg: string) => {
         if (!trusted(e)) return;
         const w = BrowserWindow.fromWebContents(e.sender);
         const ok = (c: string) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
         if (w && ok(bg) && ok(fg)) { try { w.setTitleBarOverlay({ color: bg, symbolColor: fg, height: 32 }); } catch {} }
     });
-    // Appelé par le preload au démarrage de la page : on vérifie au moins la fenêtre.
     ipcMain.on("bludcord:get-config-sync", e => {
         e.returnValue = win && e.sender === win.webContents ? { ...readConfig(), pluginsDir: ensurePluginsDir() } : null;
     });
@@ -776,7 +727,6 @@ function setupIpc() {
     handle("bludcord:update-install", e => downloadAndInstall(p => { if (!e.sender.isDestroyed()) e.sender.send("bludcord:update-progress", p); }));
 }
 
-// ---------- Démarrage ----------
 if (!app.requestSingleInstanceLock()) {
     app.quit();
 } else {

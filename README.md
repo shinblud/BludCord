@@ -6,7 +6,7 @@
 
 **Un client Discord pour Windows, en français, avec des plugins utiles déjà intégrés.**
 
-[![Version](https://img.shields.io/badge/version-1.7.0-4f8fff?style=for-the-badge)](../../releases/latest)
+[![Version](https://img.shields.io/badge/version-1.8.1-4f8fff?style=for-the-badge)](../../releases/latest)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?style=for-the-badge&logo=windows&logoColor=white)](../../releases/latest)
 [![Licence](https://img.shields.io/badge/licence-GPL--3.0-6e40c9?style=for-the-badge)](LICENSE)
 

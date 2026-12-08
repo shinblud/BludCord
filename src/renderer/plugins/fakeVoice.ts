@@ -1,13 +1,9 @@
-// FakeDeafen / FakeCamera / FakeStream.
-// Les patchs sont posés dès l'injection (avant que Discord ouvre la connexion) et
-// ne font quelque chose que si le plugin correspondant est activé.
 import type { Plugin } from "../core/plugins";
 import { isEnabled } from "../core/storage";
 import { toast } from "../core/ui";
 
 const on = (id: string) => isEnabled(id, false);
 
-// ---------- Faux casque/micro coupés (passerelle Discord, opcode 4 = état vocal) ----------
 const origSend = WebSocket.prototype.send;
 let gateway: WebSocket | null = null;
 let lastVoiceState: any = null;
@@ -38,7 +34,6 @@ function resendVoiceState() {
     return false;
 }
 
-// ---------- Fausse caméra / faux partage d'écran (flux vidéo noir) ----------
 function blackTrack(w: number, hgt: number): MediaStreamTrack {
     const c = document.createElement("canvas");
     c.width = w; c.height = hgt;
@@ -53,8 +48,6 @@ function blackTrack(w: number, hgt: number): MediaStreamTrack {
     return track;
 }
 
-// Patch au niveau du prototype : tout code qui appelle getUserMedia / getDisplayMedia
-// (Discord, ou un plugin) passe forcément par ici.
 const proto = (window as any).MediaDevices?.prototype;
 if (proto) {
     const origGUM = proto.getUserMedia;
@@ -75,7 +68,6 @@ if (proto) {
         return origGDM.call(this, c);
     };
 
-    // Ajoute une caméra virtuelle pour que Discord propose la caméra même sans webcam.
     if (origEnum) proto.enumerateDevices = async function (this: MediaDevices) {
         const list = await origEnum.call(this);
         if (!on("FakeCamera") || list.some((d: any) => d.kind === "videoinput")) return list;

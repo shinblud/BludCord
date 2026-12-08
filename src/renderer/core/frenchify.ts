@@ -1,11 +1,7 @@
-// Section « BludCord » des paramètres (ex-BludCord+) : renommage + traduction française.
-// 1) dictionnaire écrit à la main pour l'interface, 2) traductions préparées des plugins
-// (vendor/bludcord-plus/fr.json), 3) traduction automatique en secours, mise en cache.
 import { Native } from "./native";
 import { getData, setData } from "./storage";
 
 const DICT: Record<string, string> = {
-    // Barre latérale
     "Equicord Settings": "BludCord",
     "Equicord": "Accueil",
     "Equicord Plugin": "Plugin BludCord",
@@ -17,7 +13,6 @@ const DICT: Record<string, string> = {
     "Cloud": "Cloud",
     "Backup & Restore": "Sauvegarde et restauration",
     "Plugins": "Plugins",
-    // Page principale
     "Support the Project": "Soutenir le projet",
     "Please consider supporting the development of Equicord by donating!": "Tu peux soutenir le développement du projet en faisant un don !",
     "Donate": "Faire un don",
@@ -38,7 +33,6 @@ const DICT: Record<string, string> = {
     "Settings for Notifications sent by Vencord. This does NOT include Discord notifications (messages, etc)": "Réglages des notifications envoyées par BludCord. Les notifications de Discord (messages, etc.) ne sont PAS concernées.",
     "Notification Settings": "Paramètres des notifications",
     "View Notification Log": "Voir l'historique des notifications",
-    // Plugins
     "Plugin Management": "Gestion des plugins",
     "Press the cog wheel or info icon to get more info on a plugin": "Clique sur la roue dentée ou l'icône d'info pour en savoir plus sur un plugin",
     "Plugins with a cog wheel have settings you can modify!": "Les plugins avec une roue dentée ont des réglages modifiables !",
@@ -73,7 +67,6 @@ const DICT: Record<string, string> = {
     "Dependencies": "Dépendances",
     "There are no settings for this plugin.": "Ce plugin n'a aucun réglage.",
     "This plugin has no settings.": "Ce plugin n'a aucun réglage.",
-    // Thèmes
     "Theme Management": "Gestion des thèmes",
     "Customize Discord's appearance with themes. Add local .css files or load themes directly from URLs. Themes with a cog wheel icon have customizable settings you can modify.": "Personnalise l'apparence de Discord avec des thèmes : ajoute des fichiers .css ou charge-les depuis une adresse. Les thèmes avec une roue dentée ont des réglages modifiables.",
     "Shortcuts for managing your themes. Open your themes folder to add new themes, use QuickCSS for quick style tweaks, or reload themes after making changes.": "Raccourcis pour gérer tes thèmes : ouvre le dossier des thèmes pour en ajouter, utilise le QuickCSS pour des retouches rapides, ou recharge les thèmes après une modification.",
@@ -98,7 +91,6 @@ const DICT: Record<string, string> = {
     "enabled": "activé(s)",
     "No themes installed yet. Add theme files to your themes folder or add an online theme above to get started.": "Aucun thème installé. Ajoute des fichiers dans ton dossier des thèmes ou un thème en ligne ci-dessus pour commencer.",
     "Search for a theme...": "Rechercher un thème…",
-    // Nouveautés
     "Fetch Changes": "Chercher les nouveautés",
     "Check the repository for new commits, plugin updates, and code changes. This will compare your current version with the latest available and show you what's new.": "Vérifie le dépôt pour de nouvelles modifications et mises à jour de plugins, et compare ta version à la plus récente.",
     "Repository Up to Date": "Dépôt à jour",
@@ -106,7 +98,6 @@ const DICT: Record<string, string> = {
     "This is the GitHub repository where Equicord fetches updates from.": "Dépôt GitHub d'où viennent les mises à jour des plugins.",
     "Recent Changes": "Modifications récentes",
     "No commits available ahead of your current version. Click \"Fetch from Repository\" to check for new changes.": "Aucune modification plus récente que ta version. Clique sur « Chercher les nouveautés » pour vérifier.",
-    // Cloud
     "Equicord Cloud": "Cloud BludCord",
     "Cloud Integration": "Synchronisation cloud",
     "Equicord's cloud integration allows you to sync your settings across multiple devices and Discord installations. Your data is securely stored and can be easily restored at any time.": "Le cloud permet de synchroniser tes réglages entre plusieurs appareils. Tes données sont stockées de façon sécurisée et peuvent être restaurées à tout moment.",
@@ -136,7 +127,6 @@ const DICT: Record<string, string> = {
     "Permanently delete all your data from the cloud. This action cannot be undone and will remove all synced settings and any other data stored on the cloud backend.": "Supprime définitivement toutes tes données du cloud. C'est irréversible : tous les réglages synchronisés et autres données stockées seront effacés.",
     "Delete Cloud Settings": "Supprimer les réglages du cloud",
     "Delete Cloud Account": "Supprimer le compte cloud",
-    // Sauvegarde
     "Import and export your Equicord settings as a JSON file. This allows you to easily transfer your settings to another device, or recover them after reinstalling Equicord or Discord.": "Importe et exporte tes réglages BludCord dans un fichier JSON, pour les transférer sur un autre appareil ou les récupérer après une réinstallation.",
     "Importing a settings file will overwrite your current settings. Make sure to export a backup first if you want to keep your current configuration.": "Importer un fichier remplace tes réglages actuels. Exporte d'abord une sauvegarde si tu veux les garder.",
     "What's included in a backup": "Contenu d'une sauvegarde",
@@ -158,7 +148,6 @@ const DICT: Record<string, string> = {
     "Export DataStore": "Exporter le DataStore"
 };
 
-// Vocabulaire de Discord en français (la traduction automatique dit « chaîne », « guilde », « vous »…).
 function polish(s: string): string {
     if (/chaînes? (de caractères|de texte|à ne pas)/i.test(s)) return s.replace(/^Vous permet/, "Permet").replace(/\bvous permet\b/g, "permet");
     return s
@@ -172,7 +161,6 @@ function polish(s: string): string {
 const PLUGIN_FR: Record<string, string> = Object.fromEntries(
     Object.entries(((Native as any)?.frStrings ?? {}) as Record<string, string>).map(([k, v]) => [k, polish(v)])
 );
-// Textes déjà en français (pour ne pas les renvoyer à la traduction).
 const FR_VALUES = new Set<string>([...Object.values(DICT), ...Object.values(PLUGIN_FR)].map(s => s.trim()));
 const LIVE_KEY = "fr-live";
 const live: Record<string, string> = getData(LIVE_KEY, {} as Record<string, string>);
@@ -181,7 +169,6 @@ const pending = new Set<string>();
 let queueRunning = false;
 let pluginNames = new Set<string>();
 
-// Renomme BludCord+ / BludCord+ en BludCord dans les textes affichés (pas les dépôts ni les adresses).
 function rebrand(s: string): string {
     if (/\w\/\w|https?:|\.dev\b|\.org\b/.test(s)) return s;
     return s.replace(/\bEquicloud\b/g, "cloud BludCord").replace(/\b(Equicord|Vencord|BetterDiscord|LightCord|Lightcord|Vesktop)(?!\/)/g, "BludCord");
@@ -189,8 +176,8 @@ function rebrand(s: string): string {
 
 function shouldSkip(t: string): boolean {
     if (!/[A-Za-z]{2}/.test(t)) return true;
-    if (pluginNames.has(t)) return true;                       // noms de plugins : inchangés
-    if (/^[A-Z][a-z]+(?:[A-Z][a-z0-9]+)+$/.test(t)) return true; // identifiants CamelCase
+    if (pluginNames.has(t)) return true;
+    if (/^[A-Z][a-z]+(?:[A-Z][a-z0-9]+)+$/.test(t)) return true;
     if (/^https?:\/\//.test(t) || /^[\w.-]+\/[\w.-]+$/.test(t)) return true;
     if (/^[\d\s.,:%()+-]+$/.test(t)) return true;
     return false;
@@ -237,13 +224,10 @@ function processRoot(root: Element) {
 
 function roots(): Element[] {
     const out: Element[] = [];
-    // Section de la barre latérale
     const sec = [...document.querySelectorAll('[class*="navScroller_"] li[class*="section_"]')]
         .find(s => /Equicord Settings|Equicord|BludCord/.test(s.textContent ?? "") && s.querySelector('li[class*="itemContainer_"]') && !s.querySelector(".bc-settings-entry"));
     if (sec) out.push(sec);
-    // Contenu des pages de la section (et son titre)
     document.querySelectorAll("section.vc-settings-tab").forEach(t => out.push(t.closest('[class*="content_"]') ?? t));
-    // Fenêtres et éléments des plugins (classes vc-* / eq-*), hors barre latérale
     document.querySelectorAll('[class*="vc-"][class*="modal"], [class*="vc-"][role="dialog"], [class*="eq-"][class*="modal"]').forEach(m => out.push(m.closest('[role="dialog"]') ?? m));
     return out;
 }
@@ -276,7 +260,6 @@ function pass() {
 }
 
 export function startFrenchify() {
-    // Descriptions des plugins en français à la source (s'affichent ainsi partout).
     try {
         for (const p of Object.values((window as any).Vencord?.Plugins?.plugins ?? {}) as any[]) {
             const fr = PLUGIN_FR[p.description?.trim?.()];

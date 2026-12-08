@@ -1,6 +1,3 @@
-// Plugins personnels : fichiers .js dans %APPDATA%\BludCord\plugins.
-// Le script est reconnu (BludCord, module JS, BludCord+, script simple), adapté, exécuté,
-// et son état (fonctionne / erreur au démarrage / problèmes pendant l'utilisation) est suivi.
 import { api as discordApi, currentLocation } from "./api";
 import { addChannelMenuItem, addMessageMenuItem, removeChannelMenuItem, removeMessageMenuItem, type ChannelCtx, type MessageCtx } from "./messageMenu";
 import { Native } from "./native";
@@ -48,7 +45,6 @@ function recordError(id: string, err: unknown) {
     emit();
 }
 
-// Toute fonction fournie par un plugin passe par ici : une erreur est attribuée au plugin.
 function guard<T extends (...a: any[]) => any>(id: string, fn: T): T {
     return function (this: unknown, ...args: any[]) {
         try {
@@ -59,7 +55,6 @@ function guard<T extends (...a: any[]) => any>(id: string, fn: T): T {
     } as T;
 }
 
-// Erreurs non rattrapées : attribuées au plugin grâce au nom de fichier virtuel du script.
 function attributeGlobal(err: any) {
     const stack = String(err?.stack ?? "");
     const m = stack.match(/bludcord-plugin\/(user:[^:)\n]+?\.js)/);
@@ -78,7 +73,6 @@ function cleanup(id: string) {
     disposers.delete(id);
 }
 
-// Compatibilité module JS (BdApi) : l'essentiel, nettoyé automatiquement à l'arrêt.
 function makeBdApi(id: string, base: ReturnType<typeof makePluginApi>) {
     const W = () => (window as any).Vencord?.Webpack;
     const styles = new Map<string, string | null>();
@@ -145,7 +139,6 @@ function makeBdApi(id: string, base: ReturnType<typeof makePluginApi>) {
     };
 }
 
-// API donnée à chaque plugin. Tout ce qui est créé via elle est retiré à l'arrêt du plugin.
 export function makePluginApi(id: string) {
     let n = 0;
     const g = <T extends (...a: any[]) => any>(fn: T) => guard(id, fn);
@@ -239,7 +232,6 @@ function toPlugin(info: UserPluginInfo): Plugin {
     } as Plugin;
 }
 
-// ---------- Plugins au format BludCord+ / BludCord+ (TS, TSX, JS) : lancés par BludCord+ ----------
 export function isVencordFile(info: UserPluginInfo) {
     return !!info.folder || /\.(ts|tsx|jsx)$/i.test(info.file) || detectFormat(info.code) === "vencord";
 }
@@ -261,18 +253,16 @@ async function startVencord(id: string, info: UserPluginInfo, h: Health) {
     if (!v?.Plugins) return fail(id, "Les plugins avancés ne sont pas encore chargés : redémarre BludCord (Ctrl+R).");
 
     let p = vencordPluginOf(info.file);
-    if (p && p.__bludCode !== info.code) { unregisterVencordPlugin(p.name); p = null; }   // code modifié
+    if (p && p.__bludCode !== info.code) { unregisterVencordPlugin(p.name); p = null; }
     const early = (window as any).__bludEarly?.[id];
 
     if (!p) {
         if (early && !early.ok && !(window as any).__bludEarlyRetried?.[id]) {
-            // L'enregistrement au démarrage a échoué : on réessaie maintenant pour avoir l'erreur à jour.
             ((window as any).__bludEarlyRetried ||= {})[id] = true;
         }
         const before = new Set(missingImports());
         const out = Native.compilePlugin(info.code, info.file);
         if ("error" in out) {
-            // Numéro de ligne aligné sur le code affiché dans l'éditeur (sans l'en-tête // @name …).
             const header = (info.code.match(/^(?:[ \t]*\/\/[ \t]*@(?:name|description)\b.*\r?\n)*/)?.[0].match(/\n/g) ?? []).length;
             const msg = out.error
                 .replace(/Error transforming [^:]+:\s*/, "")
@@ -296,7 +286,6 @@ async function startVencord(id: string, info: UserPluginInfo, h: Health) {
         if (early?.notes?.length) h.warnings.push(...early.notes);
     }
 
-    // Capture des erreurs : démarrage et événements Discord du plugin.
     if (!p.__bludWrapped) {
         p.__bludWrapped = true;
         const s = p.start;
@@ -313,7 +302,7 @@ async function startVencord(id: string, info: UserPluginInfo, h: Health) {
             return fail(id, e ? String(e.stack ?? e) : "Le plugin n'a pas pu démarrer (détails dans la console : Ctrl+Shift+I)");
         }
     }
-    enablePluginStyles(id);   // « import "./style.css" » du plugin
+    enablePluginStyles(id);
     h.status = "ok";
     emit();
 }
@@ -332,7 +321,6 @@ export function userPlugins() { return infos; }
 export function userPluginObject(file: string) { return allPlugins().find(p => p.id === pluginIdOf(file)); }
 export function formatOf(info: UserPluginInfo) { return detectFormat(info.code); }
 
-// (Re)charge la liste depuis le dossier et démarre ceux qui sont activés.
 export async function loadUserPlugins() {
     for (const p of [...allPlugins()]) if (p.id.startsWith("user:")) unregister(p.id);
     try { infos = await Native.listPlugins(); } catch (e) { infos = []; console.error("[BludCord] liste des plugins", e); }

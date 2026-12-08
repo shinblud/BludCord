@@ -16,7 +16,6 @@ export interface PickOptions {
     preselectAll?: boolean;
 }
 
-// Fenêtre de sélection multiple : recherche, tout cocher / décocher, compteur.
 export function pickItems(o: PickOptions): Promise<string[] | null> {
     return new Promise(resolve => {
         const selected = new Set<string>(o.preselectAll ? o.items.map(i => i.id) : []);

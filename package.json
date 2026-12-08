@@ -1,7 +1,7 @@
 {
   "name": "bludcord-client",
   "productName": "BludCord",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "BludCord : client Discord pour Windows, en français, avec plugins intégrés",
   "private": true,
   "main": "dist/main.js",

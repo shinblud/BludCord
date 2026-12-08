@@ -1,4 +1,3 @@
-// Compilation des plugins TypeScript / TSX / JSX (Sucrase), partagée entre la page et le preload.
 import { transform } from "sucrase";
 
 export type SourceKind = "ts" | "tsx" | "js";
@@ -19,14 +18,12 @@ export function kindOf(file: string, code: string): SourceKind {
     return "js";
 }
 
-// Extension à donner à un script collé.
 export function extensionFor(code: string): "ts" | "tsx" | "js" {
     const jsx = hasJsx(code);
     if (looksTypeScript(code)) return jsx ? "tsx" : "ts";
     return jsx ? "tsx" : "js";
 }
 
-// Renvoie du JavaScript CommonJS (require / exports) prêt à être exécuté.
 export function compile(code: string, file: string): { js: string } | { error: string } {
     const kind = kindOf(file, code);
     const jsx = kind === "tsx" || (kind === "js" && hasJsx(code));
@@ -46,9 +43,6 @@ export function compile(code: string, file: string): { js: string } | { error: s
     }
 }
 
-// ---------- Plugins en plusieurs fichiers (dossier) ----------
-// Tous les fichiers sont compilés et assemblés en un seul module : les imports relatifs
-// (./components, ../utils) sont résolus dans le dossier ; les .css deviennent des styles BludCord+.
 const CODE_EXT = /\.(tsx|ts|jsx|js)$/i;
 
 export function entryOf(files: string[]): string | null {
@@ -96,7 +90,6 @@ module.exports = __require("", ${JSON.stringify("./" + entry)});
     return { js: out };
 }
 
-// Corps de fonction qui exécute le module compilé et renvoie son export par défaut.
 export function moduleBody(js: string): string {
     return `
 const exports = {}; const module = { exports };

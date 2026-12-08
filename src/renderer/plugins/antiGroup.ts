@@ -14,7 +14,7 @@ async function leaveIfAdded(ch: any) {
     try {
         const me = await myId();
         const owner = ch.ownerId ?? ch.owner_id;
-        if (owner === me) return; // groupe créé par toi : on garde
+        if (owner === me) return;
         await api("del", `/channels/${ch.id}`);
         toast("AntiGroupe : tu as quitté un groupe où l'on t'avait ajouté.", "ok");
     } catch (err) {
@@ -24,12 +24,11 @@ async function leaveIfAdded(ch: any) {
 
 const onChannelCreate = (e: any) => { leaveIfAdded(e?.channel); };
 
-// Secours si le module d'événements de Discord est introuvable : on compare la liste des groupes.
 async function startPolling() {
     try {
         const first = await api("get", "/users/@me/channels");
         for (const c of first) if (c.type === 3) handled.add(c.id);
-    } catch { /* pas encore connecté */ }
+    } catch { }
     pollTimer = setInterval(async () => {
         try {
             const list = await api("get", "/users/@me/channels");

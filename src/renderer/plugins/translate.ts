@@ -34,7 +34,6 @@ export const Translate: Plugin = {
     description: "Clic droit sur un message → « Traduire » : la traduction s'affiche sous le message, dans la langue de ton Discord.",
     defaultEnabled: true,
     start() {
-        // Uniquement les vrais messages texte (pas les messages système de Discord).
         addMessageMenuItem("translate", ctx =>
             ctx.content?.className.includes("markup") && ctx.content.innerText.trim()
                 ? { label: "Traduire", action: () => translateMessage(ctx) } : null);

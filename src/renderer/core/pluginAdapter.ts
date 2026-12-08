@@ -1,9 +1,3 @@
-// Reconnaît le format d'un script de plugin et l'adapte à BludCord.
-// Formats acceptés :
-//  - BludCord     : le script renvoie { start(), stop() }  (return { … })
-//  - module JS: module.exports = class { start() {} stop() {} }  (+ en-tête /** @name … */)
-//  - BludCord+      : export default definePlugin({ name, description, start, stop, flux })  (JavaScript, sans TypeScript)
-//  - Script simple: n'importe quel code ; il s'exécute au démarrage du plugin
 
 export type PluginFormat = "bludcord" | "betterdiscord" | "vencord" | "script";
 
@@ -22,7 +16,6 @@ export function detectFormat(code: string): PluginFormat {
     const c = stripMeta(code);
     if (/\bmodule\.exports\s*=|\bexports\.default\s*=/.test(c)) return "betterdiscord";
     if (/\bdefinePlugin\s*\(|^\s*export\s+default\b|^\s*import\s[\s\S]*?from\s*["']@(utils|api|webpack|components)/m.test(c)) return "vencord";
-    // TypeScript sans definePlugin : traité comme BludCord+ (compilé puis exécuté)
     if (/\binterface\s+\w+\s*\{|^\s*import\s+type\b|:\s*(string|number|boolean|void)\s*[,;)=]/m.test(c)) return "vencord";
     if (/^\s*return\s*[{(]|^\s*return\s+\w/m.test(c)) return "bludcord";
     return "script";
@@ -33,12 +26,11 @@ function str(re: RegExp, code: string): string | undefined {
     return m?.[1]?.trim() || undefined;
 }
 
-// Nom et description, quel que soit le format.
 export function detectMeta(code: string): { name: string; description: string; format: PluginFormat; named: boolean } {
     const format = detectFormat(code);
     const found =
         str(/^[ \t]*\/\/[ \t]*@name[ \t]+(\S.*)$/m, code) ??
-        str(/^[ \t]*\*[ \t]*@name[ \t]+(\S.*)$/m, code) ??                       // en-tête JSDoc (BetterDiscord)
+        str(/^[ \t]*\*[ \t]*@name[ \t]+(\S.*)$/m, code) ??
         str(/definePlugin\s*\(\s*\{[\s\S]*?\bname\s*:\s*["'`]([^"'`]+)["'`]/, code) ??
         str(/getName\s*\(\s*\)\s*\{\s*return\s*["'`]([^"'`]+)["'`]/, code) ??
         str(/\bclass\s+([A-Z]\w+)/, code);
@@ -52,17 +44,15 @@ export function detectMeta(code: string): { name: string; description: string; f
     return { name: name.replace(/[^\w\-. ()À-ÿ]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "Mon plugin", description, format, named: !!found };
 }
 
-// Corps de fonction exécuté par BludCord (reçoit « api », doit renvoyer { start, stop }).
 export function adapt(code: string): { body: string; format: PluginFormat; warnings: string[]; lineOffset: number } {
     const r = adaptInner(code);
-    // Décalage de lignes entre le fichier et le code exécuté (pour des numéros d'erreur exacts).
     const at = r.body.indexOf(code);
     return { ...r, lineOffset: at >= 0 ? r.body.slice(0, at).split("\n").length - 1 : 0 };
 }
 
 function adaptInner(code: string): { body: string; format: PluginFormat; warnings: string[] } {
     const format = detectFormat(code);
-    const src = code; // les lignes « // @name » sont des commentaires : on les garde (numéros de ligne exacts)
+    const src = code;
     const warnings: string[] = [];
 
     if (format === "bludcord") return { body: src, format, warnings };
@@ -90,7 +80,7 @@ return {
         if (/\bpatches\s*:/.test(src)) warnings.push("Les « patches » ne sont pas pris en charge : seules les parties start/stop et flux fonctionnent.");
         if (/:\s*(string|number|boolean|any)\b|\binterface\s+\w+|<\w+>\(/.test(src)) warnings.push("Ce plugin semble écrit en TypeScript : seul le JavaScript est accepté.");
         const body = src
-            .replace(/^\s*import\s[\s\S]*?from\s*["'][^"']+["'];?\s*$/gm, "")   // imports retirés
+            .replace(/^\s*import\s[\s\S]*?from\s*["'][^"']+["'];?\s*$/gm, "")
             .replace(/^\s*import\s*["'][^"']+["'];?\s*$/gm, "")
             .replace(/^\s*export\s+default\s+/m, "__def = ")
             .replace(/^\s*export\s+(const|let|var|function|class)\s/gm, "$1 ");
@@ -115,6 +105,5 @@ return {
         };
     }
 
-    // Script simple : le code tourne au démarrage ; ce qu'il crée via api est retiré à l'arrêt.
     return { format, warnings, body: `return { start() {\n${src}\n} };` };
 }

@@ -5,11 +5,9 @@ export interface Plugin {
     name: string;
     description: string;
     defaultEnabled: boolean;
-    /** Avertissement affiché sous la description. */
     warning?: string;
     start?(): void;
     stop?(): void;
-    /** Réglages affichés sous le plugin (page Plugins) quand il est activé. */
     tool?(root: HTMLElement): void;
 }
 

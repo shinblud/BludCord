@@ -1,5 +1,3 @@
-// Section « Plugins BludCord » : les plugins intégrés de BludCord, affichés en haut de la page
-// Plugins (Paramètres Discord → BludCord → Plugins), avec leurs réglages juste en dessous.
 import { allPlugins, pluginEnabled, setPluginEnabled, type Plugin } from "./plugins";
 import { Native } from "./native";
 import { h } from "./ui";
@@ -58,7 +56,6 @@ export function renderBuiltinPlugins(root: HTMLElement) {
     ));
 }
 
-// Applique le filtre de recherche de la page Plugins à la section BludCord.
 export function filterBuiltin(tab: HTMLElement, query: string) {
     const q = norm(query.trim());
     let shown = 0;

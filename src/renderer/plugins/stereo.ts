@@ -1,19 +1,13 @@
-// Stéréo : envoie le son en stéréo haute qualité (micro et son du partage d'écran/vidéo).
-// - Négociation Opus en stéréo (stereo=1, sprop-stereo=1) avec un débit élevé.
-// - Capture du micro en 2 canaux, sans traitements qui écrasent la stéréo.
-// Patchs posés dès l'injection ; actifs uniquement quand le plugin est activé.
 import type { Plugin } from "../core/plugins";
 import { getData, isEnabled, setData } from "../core/storage";
 import { h, toast } from "../core/ui";
 
 const micOn = () => isEnabled("MicStereo", false);
-// La négociation stéréo sert aux deux plugins.
 const on = () => isEnabled("Stereo", false) || micOn();
-//  : Opus 48 kHz, 2 canaux, débit choisi (510 kb/s = maximum d'Opus), sans FEC ni DTX.
 const BITRATE_KEY = "MicStereo:bitrate";
 const BITRATES = [128000, 256000, 510000];
 const bitrateNow = () => { const b = Number(getData(BITRATE_KEY, 510000)); return BITRATES.includes(b) ? b : 510000; };
-const MODE_KEY = "MicStereo:mode"; // "raw" = brut, "wide" = stéréo élargie
+const MODE_KEY = "MicStereo:mode";
 const modeNow = (): "raw" | "wide" => (getData(MODE_KEY, "raw") === "wide" ? "wide" : "raw");
 
 export function stereoSdp(sdp: string): string {
@@ -44,7 +38,6 @@ if (PC?.prototype) {
     };
 }
 
-// Discord peut plafonner le débit d'envoi : on relève le plafond des pistes audio au débit choisi.
 const Sender = (window as any).RTCRtpSender;
 const origSetParams = Sender?.prototype?.setParameters;
 if (origSetParams) {
@@ -64,7 +57,6 @@ function raiseSenders(pc: RTCPeerConnection) {
     }
 }
 
-// Micro en 2 canaux, sans annulation d'écho / réduction de bruit / gain auto (qui forcent le mono).
 const mdProto = (window as any).MediaDevices?.prototype;
 if (mdProto?.getUserMedia) {
     const prevFn = mdProto.getUserMedia;
@@ -76,21 +68,15 @@ if (mdProto?.getUserMedia) {
                 ...c,
                 audio: { ...base, channelCount: { ideal: 2 }, sampleRate: { ideal: 48000 }, sampleSize: { ideal: 16 },
                 echoCancellation: false, noiseSuppression: false, autoGainControl: false,
-                // Anciens noms Chrome des mêmes traitements
                 googEchoCancellation: false, googNoiseSuppression: false, googAutoGainControl: false, googHighpassFilter: false, googTypingNoiseDetection: false }
             };
         }
-        // Mode brut : le micro part tel quel en 2 canaux, sans traitement ni effet.
         const wantsMic = micOn() && modeNow() === "wide" && !!c?.audio;
         const p = prev(c);
         return wantsMic ? p.then(widenMic) : p;
     };
 }
 
-// ---- Micro stéréo ----
-// Micro déjà stéréo : il passe tel quel. Micro mono : pseudo-stéréo de Lauridsen
-//   G = x + a·x(t-d)   D = x − a·x(t-d)
-// La voix s'élargit sans partir d'un côté, et G + D = 2x : rien ne se perd pour qui écoute en mono.
 const WIDTH_KEY = "MicStereo:width";
 const DELAY_S = 0.013;
 const widthNow = () => Math.max(0, Math.min(100, Number(getData(WIDTH_KEY, 55)))) / 100;
@@ -100,8 +86,6 @@ let lastMode = "";
 async function widenMic(stream: MediaStream): Promise<MediaStream> {
     const track = stream.getAudioTracks()[0];
     if (!track) return stream;
-    // Beaucoup de micros USB se déclarent « 2 canaux » mais envoient deux copies du même son :
-    // on décide d'après le contenu réel (voir detectTrueStereo plus bas), pas d'après channelCount.
     try {
         const ctx = new AudioContext({ sampleRate: 48000, latencyHint: "interactive" });
         if (ctx.state === "suspended") await ctx.resume().catch(() => {});
@@ -111,7 +95,6 @@ async function widenMic(stream: MediaStream): Promise<MediaStream> {
         const amt = ctx.createGain(); amt.gain.value = widthNow();
         const inv = ctx.createGain(); inv.gain.value = -1;
         const sumL = ctx.createGain(), sumR = ctx.createGain();
-        // Petite marge pour éviter la saturation quand les deux signaux s'additionnent.
         const trim = 1 / (1 + widthNow() * 0.5);
         sumL.gain.value = trim; sumR.gain.value = trim;
         const merge = ctx.createChannelMerger(2);
@@ -121,7 +104,6 @@ async function widenMic(stream: MediaStream): Promise<MediaStream> {
         mono.connect(delay); delay.connect(amt);
         amt.connect(sumL); amt.connect(inv); inv.connect(sumR);
         sumL.connect(merge, 0, 0); sumR.connect(merge, 0, 1);
-        // Deux voies : élargie (par défaut) et stéréo native ; on bascule si le micro est vraiment stéréo.
         const wideGain = ctx.createGain(); wideGain.gain.value = 1;
         const nativeGain = ctx.createGain(); nativeGain.gain.value = 0;
         nativeGain.channelCount = 2; nativeGain.channelCountMode = "explicit"; nativeGain.channelInterpretation = "speakers";
@@ -137,11 +119,9 @@ async function widenMic(stream: MediaStream): Promise<MediaStream> {
         const out = dest.stream.getAudioTracks()[0];
         const node = { amt, inv, ctx };
         live.add(node);
-        // Couper le nouveau flux coupe aussi le vrai micro.
         const stopOut = out.stop.bind(out);
         out.stop = () => { stopOut(); track.stop(); live.delete(node); ctx.close().catch(() => {}); };
         track.addEventListener("ended", () => out.stop(), { once: true });
-        // Discord lit parfois le nom du périphérique sur la piste.
         try { Object.defineProperty(out, "label", { get: () => track.label }); } catch {}
         return new MediaStream([out, ...stream.getVideoTracks()]);
     } catch (e) {
@@ -151,8 +131,6 @@ async function widenMic(stream: MediaStream): Promise<MediaStream> {
     }
 }
 
-// Écoute le micro quelques secondes : vrai stéréo si les canaux gauche et droit diffèrent nettement
-// (côté / centre > 8 %) sur des passages où il y a du son.
 async function detectTrueStereo(ctx: AudioContext, src: MediaStreamAudioSourceNode): Promise<boolean> {
     const split = ctx.createChannelSplitter(2);
     const aL = ctx.createAnalyser(), aR = ctx.createAnalyser();
@@ -165,7 +143,7 @@ async function detectTrueStereo(ctx: AudioContext, src: MediaStreamAudioSourceNo
         aL.getFloatTimeDomainData(L); aR.getFloatTimeDomainData(R);
         let s = 0, m = 0;
         for (let k = 0; k < 2048; k++) { s += (L[k] - R[k]) ** 2; m += (L[k] + R[k]) ** 2; }
-        if (m / 2048 < 1e-6) continue; // silence : rien à juger
+        if (m / 2048 < 1e-6) continue;
         side += s; mid += m; loud++;
         if (loud >= 10) break;
     }

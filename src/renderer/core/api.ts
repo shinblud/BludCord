@@ -5,12 +5,9 @@ export const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 type Method = "get" | "post" | "put" | "patch" | "del";
 
-// fetch d'origine, capturé avant que Discord ne charge.
 const nativeFetch = window.fetch.bind(window);
 const VERBS: Record<Method, string> = { get: "GET", post: "POST", put: "PUT", patch: "PATCH", del: "DELETE" };
 
-// Module HTTP de Discord si disponible ; sinon requête faite depuis la page elle-même
-// (même navigateur, même origine) avec exactement les en-têtes du client Discord.
 async function rawOnce(method: Method, url: string, opts: Record<string, any>) {
     const R = Modules.RestAPI;
     if (R) return R[method]({ url, ...opts });
@@ -34,7 +31,6 @@ async function rawOnce(method: Method, url: string, opts: Record<string, any>) {
     return { status: res.status, ok: res.ok, body };
 }
 
-// Requête vers l'API Discord avec respect des limites de débit (429).
 export async function apiRaw(method: Method, url: string, opts: Record<string, any> = {}): Promise<any> {
     for (let attempt = 0; attempt < 8; attempt++) {
         try {

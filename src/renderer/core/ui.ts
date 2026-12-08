@@ -1,4 +1,3 @@
-// Petits utilitaires d'interface (aucun innerHTML : tout passe par des nœuds texte).
 export function h<K extends keyof HTMLElementTagNameMap>(
     tag: K, props: Record<string, any> = {}, ...children: any[]
 ): HTMLElementTagNameMap[K] {
@@ -37,7 +36,6 @@ export interface JobStatus {
     done(text: string, error?: boolean): void;
 }
 
-// Encadré persistant pour les tâches longues, avec bouton Arrêter.
 export function jobStatus(title: string, onStop?: () => void): JobStatus {
     const label = h("div", { class: "bc-job-text" }, "Préparation...");
     const fill = h("div", { class: "bc-job-fill" });

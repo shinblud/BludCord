@@ -1,4 +1,3 @@
-// Discord retire window.localStorage après son chargement : on garde la référence dès l'injection.
 const LS: Storage | null = (() => { try { return window.localStorage; } catch { return null; } })();
 const KEY = "bludcord:settings";
 
@@ -21,7 +20,6 @@ export function isEnabled(id: string, def: boolean): boolean {
     return v === undefined ? def : v;
 }
 
-// Stockage libre pour les plugins perso (une clé par plugin).
 export function getData<T>(key: string, def: T): T {
     try { const raw = LS?.getItem("bludcord:data:" + key); return raw == null ? def : JSON.parse(raw); } catch { return def; }
 }
