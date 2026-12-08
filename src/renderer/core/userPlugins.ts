@@ -258,7 +258,7 @@ async function startVencord(id: string, info: UserPluginInfo, h: Health) {
     const v = (window as any).Vencord;
     Object.assign(h, { status: "starting", format: "vencord", startedAt: Date.now(), startError: undefined, errors: [], warnings: [] });
     emit();
-    if (!v?.Plugins) return fail(id, "Les plugins avancés sont désactivés : active « Plugins BludCord+ » dans le Panneau BludCord, puis redémarre.");
+    if (!v?.Plugins) return fail(id, "Les plugins avancés ne sont pas encore chargés : redémarre BludCord (Ctrl+R).");
 
     let p = vencordPluginOf(info.file);
     if (p && p.__bludCode !== info.code) { unregisterVencordPlugin(p.name); p = null; }   // code modifié

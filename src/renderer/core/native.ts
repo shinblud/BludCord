@@ -5,7 +5,6 @@ export interface BludNativeApi {
     downloadVideo(url: string): Promise<{ folder: string }>;
     onVideoProgress(cb: (d: { text: string; pct?: number }) => void): () => void;
     saveEmojis(name: string, list: { id: string; name: string; animated: boolean }[]): Promise<{ folder: string; count: number }>;
-    onOpenPanel(cb: () => void): void;
     apiHeaders(): Promise<Record<string, string> | null>;
     setVencord(v: boolean): Promise<boolean>;
     vencordLoaded: boolean;

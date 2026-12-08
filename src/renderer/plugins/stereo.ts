@@ -190,7 +190,7 @@ export const Stereo: Plugin = {
 export const MicStereo: Plugin = {
     id: "MicStereo",
     name: "Micro stéréo",
-    description: "Ta voix part en vraie stéréo : micro brut en 2 canaux, 48 kHz, jusqu'à 510 kb/s, sans réduction de bruit, annulation d'écho ni gain auto. Option « Élargie » pour donner de l'espace à un micro mono. Réglages dans Outils.",
+    description: "Ta voix part en vraie stéréo : micro brut en 2 canaux, 48 kHz, jusqu'à 510 kb/s, sans réduction de bruit, annulation d'écho ni gain auto. Option « Élargie » pour donner de l'espace à un micro mono. Réglages sous le plugin.",
     warning: "S'applique au prochain salon vocal rejoint. Sans traitement, ton micro capte tout (clavier, pièce) : utilise un casque. Désactive aussi « Krisp » et la réduction de bruit dans les paramètres Voix de Discord.",
     defaultEnabled: false,
     start() { toast("Micro stéréo actif : rejoins (ou rejoins à nouveau) un salon vocal pour l'appliquer."); },

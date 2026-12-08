@@ -5,13 +5,13 @@ import { MicStereo, Stereo } from "./plugins/stereo";
 // Doit être prêt avant le chargement de BludCord+ (plugins TS/TSX enregistrés au démarrage).
 import "./core/vencordCompat";
 import { Native } from "./core/native";
-import { togglePanel, watchSettingsSidebar } from "./core/panel";
 import { register, startEnabled } from "./core/plugins";
 import { Modules } from "./core/webpack";
+import { toast } from "./core/ui";
 import { api } from "./core/api";
 import { AntiGroupe } from "./plugins/antiGroup";
 import { Cleaner } from "./plugins/cleaner";
-import { EmojiExport, Intro, VencordPlugins, VideoDownloader } from "./plugins/media";
+import { EmojiExport, Intro, VideoDownloader } from "./plugins/media";
 import { Translate } from "./plugins/translate";
 import { UsernameInParens } from "./plugins/usernames";
 import { MultiAccounts } from "./plugins/multiAccounts";
@@ -22,7 +22,6 @@ import { startSettingsTweaks } from "./core/settingsTweaks";
 
 register(
     Intro,
-    VencordPlugins,
     Translate,
     UsernameInParens,
     AntiGroupe,
@@ -38,8 +37,7 @@ register(
 );
 
 (window as any).BludCord = {
-    version: "1.7.0",
-    openPanel: togglePanel,
+    version: "1.7.1",
     makePluginApi,
     // Lecture seule, pour le diagnostic depuis la console.
     get: (url: string) => api("get", url),
@@ -47,8 +45,8 @@ register(
 };
 
 function boot() {
-    Native?.onOpenPanel(togglePanel);
-    watchSettingsSidebar();
+    // Les plugins BludCord se gèrent dans la page Plugins de BludCord+ : la bibliothèque reste toujours active.
+    if (Native && !Native.vencordLoaded) Native.setVencord(true).then(() => toast("Redémarre BludCord (Ctrl+R) pour afficher la page Plugins.", "info", 8000));
     startTitlebar();
     startFrenchify();
     startSettingsTweaks();

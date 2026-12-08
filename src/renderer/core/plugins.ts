@@ -9,7 +9,7 @@ export interface Plugin {
     warning?: string;
     start?(): void;
     stop?(): void;
-    /** Section affichée dans l'onglet Outils quand le plugin est activé. */
+    /** Réglages affichés sous le plugin (page Plugins) quand il est activé. */
     tool?(root: HTMLElement): void;
 }
 

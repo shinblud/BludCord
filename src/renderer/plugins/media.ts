@@ -28,7 +28,7 @@ export async function downloadVideo(url: string) {
 export const VideoDownloader: Plugin = {
     id: "VideoDownloader",
     name: "Téléchargeur vidéo",
-    description: "Télécharge une vidéo YouTube ou TikTok à partir de son lien (onglet Outils, ou clic droit sur un message qui contient le lien). Fichiers dans Téléchargements\\BludCord.",
+    description: "Télécharge une vidéo YouTube ou TikTok à partir de son lien (réglages sous le plugin, ou clic droit sur un message qui contient le lien). Fichiers dans Téléchargements\\BludCord.",
     defaultEnabled: true,
     start() {
         addMessageMenuItem("video", ctx => {
@@ -76,15 +76,6 @@ export const EmojiExport: Plugin = {
                 h("button", { class: "bc-btn bc-btn-primary", onclick: exportEmojis }, "Exporter"))
         );
     }
-};
-
-export const VencordPlugins: Plugin = {
-    id: "Vencord",
-    name: "Plugins BludCord+",
-    description: "Active la bibliothèque de plus de 360 plugins BludCord+. Ils se gèrent dans Paramètres Discord → BludCord → Plugins. Le changement s'applique après redémarrage.",
-    defaultEnabled: true,
-    start() { Native.setVencord(true).then(() => { if (!Native.vencordLoaded) toast("Redémarre BludCord (Ctrl+R) pour charger les plugins BludCord+."); }); },
-    stop() { Native.setVencord(false).then(() => { if (Native.vencordLoaded) toast("Les plugins BludCord+ seront retirés au prochain redémarrage (Ctrl+R)."); }); }
 };
 
 export const Intro: Plugin = {

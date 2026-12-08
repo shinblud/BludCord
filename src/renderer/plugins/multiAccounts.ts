@@ -34,7 +34,7 @@ async function renderList(box: HTMLElement) {
 export const MultiAccounts: Plugin = {
     id: "MultiAccounts",
     name: "Multi-comptes en ligne",
-    description: "Garde tes autres comptes connectés et en ligne en arrière-plan, pendant que tu utilises un seul compte. Gestion dans l'onglet Outils.",
+    description: "Garde tes autres comptes connectés et en ligne en arrière-plan, pendant que tu utilises un seul compte. Gestion dans ses réglages, sous le plugin.",
     warning: "Chaque compte en arrière-plan est une fenêtre Discord cachée (environ 300 Mo de mémoire). Ces comptes peuvent passer « Inactif » après un moment sans activité.",
     defaultEnabled: false,
     start() { Native.accountsSetOn(true); },

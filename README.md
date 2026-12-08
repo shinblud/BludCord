@@ -25,10 +25,10 @@ BludCord ouvre Discord dans sa propre fenêtre, comme l'application officielle, 
 - **une interface 100 % en français**, réglages compris ;
 - **un éditeur de plugins** pour écrire ou importer les tiens (JS, TS, TSX).
 
-Tout s'active en un clic depuis le panneau **BludCord** (`Ctrl` + `Maj` + `B`).
+Tout s'active en un clic dans **Paramètres Discord → BludCord → Plugins**, section « Plugins BludCord » (les réglages s'affichent sous chaque plugin).
 
 <div align="center">
-<img src="docs/screens/fake-cards.png" alt="Panneau des plugins BludCord" width="70%" />
+<img src="docs/screens/fake-cards.png" alt="Plugins BludCord" width="70%" />
 </div>
 
 ---
@@ -93,7 +93,6 @@ Tes réglages restent dans `%APPDATA%\BludCord` ; supprime ce dossier pour tout 
 
 | Raccourci | Action |
 |---|---|
-| `Ctrl` + `Maj` + `B` | Ouvrir le panneau BludCord (plugins et outils) |
 | `Ctrl` + `R` | Recharger Discord |
 | `Ctrl` + `Maj` + `I` | Outils de développement |
 
@@ -131,8 +130,8 @@ npm run dist      # crée release/BludCord-Setup.exe
 ```text
 src/
 ├─ main/        processus principal (fenêtres, sécurité, IPC, téléchargements)
-├─ renderer/    code injecté dans Discord (plugins, panneau, interface)
-│  ├─ core/     panneau, stockage, API, éditeur de plugins, compatibilité BludCord+
+├─ renderer/    code injecté dans Discord (plugins, interface)
+│  ├─ core/     page Plugins, stockage, API, éditeur de plugins, compatibilité BludCord+
 │  └─ plugins/  plugins BludCord
 └─ shared/      code commun (compilation TS/TSX, plugins en dossier)
 vendor/      bibliothèque de plugins BludCord+ (GPL-3.0)

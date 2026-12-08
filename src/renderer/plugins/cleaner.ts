@@ -171,7 +171,7 @@ async function clearChannels(type: 1 | 3) {
 export const Cleaner: Plugin = {
     id: "Cleaner",
     name: "Nettoyage",
-    description: "Clic droit sur un DM, un groupe ou un salon → « Supprimer mes messages ». Dans Outils : choisir les conversations, amis, groupes ou DM à nettoyer.",
+    description: "Clic droit sur un DM, un groupe ou un salon → « Supprimer mes messages ». Dans ses réglages : choisir les conversations, amis, groupes ou DM à nettoyer.",
     warning: "Automatise ton compte : Discord peut sanctionner un usage massif. Chaque action demande confirmation et va lentement.",
     defaultEnabled: true,
     start() {

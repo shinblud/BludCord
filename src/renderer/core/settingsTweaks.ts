@@ -1,7 +1,8 @@
 // Section BludCord des paramètres (ex-BludCord+) :
-//  - ajoute le gestionnaire « Mes plugins » en haut de la page Plugins
+//  - ajoute « Plugins BludCord » (plugins intégrés + réglages) et « Mes plugins » en haut de la page Plugins
 //  - masque les auteurs des plugins, les liens vers le code source et le bouton « Voir le code source »
 import { renderUserPluginsManager } from "./myPluginsTab";
+import { filterBuiltin, renderBuiltinPlugins } from "./builtinSection";
 
 const HIDE_TEXT = /^(Voir le code source|View Source Code)$/;
 const AUTHOR_TITLES = /^(Auteurs?|Authors?)$/;
@@ -14,7 +15,14 @@ function injectManager() {
         const wrap = document.createElement("div");
         wrap.className = "bc-up-wrap";
         tab.prepend(wrap);
+        renderBuiltinPlugins(wrap);
         renderUserPluginsManager(wrap);
+        // La recherche de la page filtre aussi les plugins BludCord.
+        const search = [...tab.querySelectorAll<HTMLInputElement>("input")].find(i => !i.closest(".bc-up-wrap") && (i.type === "text" || i.type === "search" || !i.type));
+        if (search) {
+            filterBuiltin(tab, search.value);
+            search.addEventListener("input", () => filterBuiltin(tab, search.value));
+        }
     }
 }
 

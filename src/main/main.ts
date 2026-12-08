@@ -133,8 +133,6 @@ function createMain(withIntro: boolean) {
         {
             label: "BludCord",
             submenu: [
-                { label: "Plugins et outils", accelerator: "Ctrl+Shift+B", click: () => win?.webContents.send("bludcord:open-panel") },
-                { type: "separator" },
                 { label: "Recharger", accelerator: "Ctrl+R", click: () => win?.webContents.reload() },
                 { label: "Outils de développement", accelerator: "Ctrl+Shift+I", click: () => win?.webContents.toggleDevTools() },
                 { type: "separator" },

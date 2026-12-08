@@ -263,3 +263,14 @@
 @keyframes bc-pop { from { opacity: 0; transform: scale(.96); } }
 @keyframes bc-slide { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .bc-overlay, .bc-panel, .bc-dialog, .bc-toast, .bc-job { animation: none; } }
+
+/* ---------- Plugins BludCord (page Plugins) ---------- */
+.bc-bi { margin-bottom: 12px; }
+.bc-bi-row {
+  display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  background: var(--background-base-low, var(--bc-bg)); border-radius: 10px; border: 1px solid var(--border-subtle, var(--bc-line));
+}
+.bc-bi-row[hidden], .bc-bi-tool[hidden], .bc-bi .bc-up-hint[hidden] { display: none; }
+.bc-bi-line { display: flex; align-items: flex-start; gap: 12px; }
+.bc-bi-line .bc-switch { margin-top: 2px; }
+.bc-bi-tool { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 8px; background: var(--background-base-lower, var(--bc-bg-2)); }

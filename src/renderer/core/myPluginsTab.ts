@@ -1,5 +1,5 @@
 // Gestionnaire « Mes plugins » : coller un script → plugin reconnu, adapté et ajouté.
-// Affiché en haut de la page Plugins (section BludCord des paramètres) et dans le Panneau BludCord.
+// Affiché en haut de la page Plugins (section BludCord des paramètres).
 import { Native } from "./native";
 import { detectMeta, FORMAT_LABEL } from "./pluginAdapter";
 import { pluginEnabled, setPluginEnabled } from "./plugins";
@@ -248,9 +248,4 @@ export function renderUserPluginsManager(root: HTMLElement) {
     const timer = setInterval(() => { if (!root.isConnected) stop(); else refresh(); }, 30_000); // « depuis X min »
     const off = onHealthChange(() => { if (!root.isConnected) stop(); else refresh(); });
     function stop() { clearInterval(timer); off(); }
-}
-
-// Onglet « Mes plugins » du Panneau BludCord.
-export function renderMyPlugins(body: HTMLElement, _rerender: () => void) {
-    renderUserPluginsManager(body);
 }

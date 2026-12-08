@@ -65,7 +65,6 @@ contextBridge.exposeInMainWorld("BludNative", {
         return () => ipcRenderer.removeListener("bludcord:video-progress", h);
     },
     saveEmojis: (name: string, list: any[]) => ipcRenderer.invoke("bludcord:save-emojis", name, list),
-    onOpenPanel: (cb: () => void) => { ipcRenderer.on("bludcord:open-panel", () => cb()); },
     apiHeaders: () => ipcRenderer.invoke("bludcord:api-headers"),
     setTitlebarColors: (bg: string, fg: string) => ipcRenderer.send("bludcord:titlebar-colors", bg, fg),
     accountsList: () => ipcRenderer.invoke("bludcord:accounts-list"),
