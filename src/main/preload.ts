@@ -66,6 +66,14 @@ contextBridge.exposeInMainWorld("BludNative", {
     },
     saveEmojis: (name: string, list: any[]) => ipcRenderer.invoke("bludcord:save-emojis", name, list),
     apiHeaders: () => ipcRenderer.invoke("bludcord:api-headers"),
+    checkUpdate: () => ipcRenderer.invoke("bludcord:update-check"),
+    installUpdate: () => ipcRenderer.invoke("bludcord:update-install"),
+    onUpdateProgress: (cb: (pct: number) => void) => {
+        const h = (_e: unknown, p: number) => cb(p);
+        ipcRenderer.on("bludcord:update-progress", h);
+        return () => ipcRenderer.removeListener("bludcord:update-progress", h);
+    },
+    onUpdateMenu: (cb: () => void) => { ipcRenderer.on("bludcord:update-menu", () => cb()); },
     setTitlebarColors: (bg: string, fg: string) => ipcRenderer.send("bludcord:titlebar-colors", bg, fg),
     accountsList: () => ipcRenderer.invoke("bludcord:accounts-list"),
     accountsAdd: () => ipcRenderer.invoke("bludcord:accounts-add"),

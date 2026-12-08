@@ -6,6 +6,10 @@ export interface BludNativeApi {
     onVideoProgress(cb: (d: { text: string; pct?: number }) => void): () => void;
     saveEmojis(name: string, list: { id: string; name: string; animated: boolean }[]): Promise<{ folder: string; count: number }>;
     apiHeaders(): Promise<Record<string, string> | null>;
+    checkUpdate(): Promise<{ current: string; available: boolean; version?: string; notes?: string; size?: number }>;
+    installUpdate(): Promise<void>;
+    onUpdateProgress(cb: (pct: number) => void): () => void;
+    onUpdateMenu(cb: () => void): void;
     setVencord(v: boolean): Promise<boolean>;
     vencordLoaded: boolean;
     reload(): void;

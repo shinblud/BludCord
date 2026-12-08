@@ -19,6 +19,7 @@ import { loadUserPlugins, makePluginApi } from "./core/userPlugins";
 import { startTitlebar } from "./core/titlebar";
 import { startFrenchify } from "./core/frenchify";
 import { startSettingsTweaks } from "./core/settingsTweaks";
+import { startUpdates } from "./core/updates";
 
 register(
     Intro,
@@ -37,7 +38,7 @@ register(
 );
 
 (window as any).BludCord = {
-    version: "1.7.1",
+    version: "1.8.0",
     makePluginApi,
     // Lecture seule, pour le diagnostic depuis la console.
     get: (url: string) => api("get", url),
@@ -52,6 +53,7 @@ function boot() {
     startSettingsTweaks();
     startEnabled();
     loadUserPlugins();
+    startUpdates();
     console.log("%c BludCord %c prêt", "background:#e8284a;color:#fff;font-weight:bold;border-radius:3px", "");
 }
 

@@ -3,6 +3,7 @@
 import { allPlugins, pluginEnabled, setPluginEnabled, type Plugin } from "./plugins";
 import { Native } from "./native";
 import { h } from "./ui";
+import { checkUpdatesNow } from "./updates";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -44,6 +45,14 @@ export function renderBuiltinPlugins(root: HTMLElement) {
                 h("div", { class: "bc-up-title" }, "Plugins BludCord"),
                 h("div", { class: "bc-up-sub" }, "Les plugins intégrés à BludCord. Le changement s'applique tout de suite ; les réglages apparaissent sous le plugin quand il est activé.")
             )
+        ),
+        h("div", { class: "bc-up-bar" },
+            h("button", { class: "bc-btn bc-btn-primary bc-btn-small", onclick: (e: MouseEvent) => {
+                const b = e.currentTarget as HTMLButtonElement;
+                b.disabled = true;
+                checkUpdatesNow().finally(() => { b.disabled = false; });
+            } }, "Rechercher une mise à jour"),
+            h("span", { class: "bc-up-count" }, "Version installée : " + ((window as any).BludCord?.version ?? ""))
         ),
         list, empty
     ));

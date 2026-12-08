@@ -1,6 +1,7 @@
 import { app, BrowserWindow, Menu, desktopCapturer, dialog, ipcMain, net, session, shell } from "electron";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
+import { checkForUpdate, downloadAndInstall } from "./updater";
 import { FOLDER_FILE, folderCode, folderEntry, folderSignature, listFolderFiles } from "../shared/folderPlugin";
 import fs from "node:fs";
 import path from "node:path";
@@ -133,6 +134,8 @@ function createMain(withIntro: boolean) {
         {
             label: "BludCord",
             submenu: [
+                { label: "Rechercher une mise à jour", click: () => win?.webContents.send("bludcord:update-menu") },
+                { type: "separator" },
                 { label: "Recharger", accelerator: "Ctrl+R", click: () => win?.webContents.reload() },
                 { label: "Outils de développement", accelerator: "Ctrl+Shift+I", click: () => win?.webContents.toggleDevTools() },
                 { type: "separator" },
@@ -769,6 +772,8 @@ function setupIpc() {
     handle("bludcord:set-intro", (_e, v: boolean) => { writeConfig({ ...readConfig(), intro: !!v }); return !!v; });
     handle("bludcord:download-video", (e, url: string) => downloadVideo(e.sender, String(url)));
     handle("bludcord:save-emojis", (_e, name: string, list: any[]) => saveEmojis(String(name), Array.isArray(list) ? list : []));
+    handle("bludcord:update-check", () => checkForUpdate());
+    handle("bludcord:update-install", e => downloadAndInstall(p => { if (!e.sender.isDestroyed()) e.sender.send("bludcord:update-progress", p); }));
 }
 
 // ---------- Démarrage ----------
