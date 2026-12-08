@@ -3,11 +3,11 @@ import { detectMeta, FORMAT_LABEL } from "./pluginAdapter";
 import { pluginEnabled, setPluginEnabled } from "./plugins";
 import { getData, setData } from "./storage";
 import { confirmDialog, h, toast } from "./ui";
-import { forgetVencordPlugin, getHealth, loadUserPlugins, onHealthChange, pluginIdOf, userPluginObject, userPlugins, type Health, type UserPluginInfo } from "./userPlugins";
+import { forgetBludCorePlugin, getHealth, loadUserPlugins, onHealthChange, pluginIdOf, userPluginObject, userPlugins, type Health, type UserPluginInfo } from "./userPlugins";
 import { extensionFor } from "../../shared/tsCompile";
 
 function formatLabel(format: keyof typeof FORMAT_LABEL, fileOrCode: string, isFile: boolean): string {
-    if (format !== "vencord") return FORMAT_LABEL[format];
+    if (format !== "bludcore") return FORMAT_LABEL[format];
     const ext = isFile ? (fileOrCode.match(/\.(ts|tsx|jsx|js)$/i)?.[1] ?? "js").toLowerCase() : extensionFor(fileOrCode);
     return `Avancé · ${ext === "tsx" ? "TSX" : ext === "ts" ? "TS" : ext === "jsx" ? "JSX" : "JS"}`;
 }
@@ -56,8 +56,8 @@ async function addFromCode(code: string): Promise<boolean> {
     try {
         const old = existing ? userPluginObject(existing.file) : null;
         if (old) setPluginEnabled(old, false);
-        if (existing) forgetVencordPlugin(existing.file);
-        const ext = meta.format === "vencord" ? extensionFor(code) : "js";
+        if (existing) forgetBludCorePlugin(existing.file);
+        const ext = meta.format === "bludcore" ? extensionFor(code) : "js";
         const file = await Native.savePlugin(existing?.file ?? null, meta.name, meta.description, code, ext);
         await loadUserPlugins();
         const p = userPluginObject(file);
@@ -129,7 +129,7 @@ function renderRow(info: UserPluginInfo): HTMLElement {
         h("span", { class: "bc-up-dot bc-up-" + st.cls, "aria-hidden": "true" }),
         h("div", { class: "bc-up-main" },
             h("div", { class: "bc-up-name" }, info.name,
-                h("span", { class: "bc-chip" }, info.folder ? formatLabel("vencord", info.entry ?? "index.tsx", true) : formatLabel(hl.format, info.file, true)),
+                h("span", { class: "bc-chip" }, info.folder ? formatLabel("bludcore", info.entry ?? "index.tsx", true) : formatLabel(hl.format, info.file, true)),
                 info.folder ? h("span", { class: "bc-chip bc-chip-folder", title: (info.files ?? []).join("\n") }, `dossier · ${info.files?.length ?? 0} fichiers`) : null),
             info.description ? h("div", { class: "bc-up-desc" }, info.description) : null,
             h("div", { class: "bc-up-state bc-up-" + st.cls }, st.label),
@@ -147,7 +147,7 @@ function renderRow(info: UserPluginInfo): HTMLElement {
                         ? `« ${info.name} » et son dossier (${info.files?.length ?? 0} fichiers) vont être supprimés.`
                         : `« ${info.name} » et son fichier vont être supprimés.`, "Supprimer"))) return;
                     if (p) setPluginEnabled(p, false);
-                    forgetVencordPlugin(info.file);
+                    forgetBludCorePlugin(info.file);
                     await Native.deletePlugin(info.file);
                     await loadUserPlugins();
                 }
@@ -180,7 +180,7 @@ export function renderUserPluginsManager(root: HTMLElement) {
         for (const e of r.errors) toast("Import : " + e, "err", 7000);
         if (!r.imported.length) return;
         if (!(await acceptRiskOnce())) return;
-        for (const f of r.imported) forgetVencordPlugin(f);
+        for (const f of r.imported) forgetBludCorePlugin(f);
         await loadUserPlugins();
         for (const f of r.imported) { const p = userPluginObject(f); if (p) setPluginEnabled(p, true); }
         setTimeout(() => {

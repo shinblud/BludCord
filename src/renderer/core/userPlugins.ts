@@ -2,7 +2,7 @@ import { api as discordApi, currentLocation } from "./api";
 import { addChannelMenuItem, addMessageMenuItem, removeChannelMenuItem, removeMessageMenuItem, type ChannelCtx, type MessageCtx } from "./messageMenu";
 import { Native } from "./native";
 import { adapt, detectFormat, type PluginFormat } from "./pluginAdapter";
-import { disablePluginStyles, enablePluginStyles, missingImports, registerVencordPlugin, unregisterVencordPlugin } from "./vencordCompat";
+import { disablePluginStyles, enablePluginStyles, missingImports, registerBludCorePlugin, unregisterBludCorePlugin } from "./bludcoreCompat";
 import { moduleBody } from "../../shared/tsCompile";
 import { allPlugins, pluginEnabled, register, startOne, unregister, type Plugin } from "./plugins";
 import { getData, setData } from "./storage";
@@ -74,7 +74,7 @@ function cleanup(id: string) {
 }
 
 function makeBdApi(id: string, base: ReturnType<typeof makePluginApi>) {
-    const W = () => (window as any).Vencord?.Webpack;
+    const W = () => (window as any).BludCore?.Webpack;
     const styles = new Map<string, string | null>();
     const patches: (() => void)[] = [];
     addDisposer(id, () => { for (const k of styles.values()) if (k) Native.removeCss(k); styles.clear(); });
@@ -149,7 +149,7 @@ export function makePluginApi(id: string) {
         confirm: confirmDialog,
         log: (...a: unknown[]) => console.log(`%c[${id.slice(5)}]`, "color:#5865f2;font-weight:bold", ...a),
         get modules() { return Modules; },
-        get Vencord() { return (window as any).Vencord; },
+        get BludCore() { return (window as any).BludCore; },
         currentLocation,
         request: (method: "get" | "post" | "put" | "patch" | "del", url: string, opts?: Record<string, unknown>) => discordApi(method, url, opts),
         addMessageMenuItem(label: string, action: (ctx: MessageCtx) => void, filter?: (ctx: MessageCtx) => boolean) {
@@ -193,7 +193,7 @@ function toPlugin(info: UserPluginInfo): Plugin {
         defaultEnabled: false,
         async start() {
             const h = getHealth(id);
-            if (isVencordFile(info)) return startVencord(id, info, h);
+            if (isBludCoreFile(info)) return startBludCore(id, info, h);
             const { body, format, warnings, lineOffset } = adapt(info.code);
             Object.assign(h, { status: "starting", format, startedAt: Date.now(), startError: undefined, errors: [], warnings });
             emit();
@@ -209,9 +209,9 @@ function toPlugin(info: UserPluginInfo): Plugin {
             emit();
         },
         stop() {
-            if (isVencordFile(info)) {
-                const p = vencordPluginOf(info.file);
-                const v = (window as any).Vencord;
+            if (isBludCoreFile(info)) {
+                const p = bludcorePluginOf(info.file);
+                const v = (window as any).BludCore;
                 if (p) {
                     if (v.Settings.plugins[p.name]) v.Settings.plugins[p.name].enabled = false;
                     try { if (p.started) v.Plugins.stopPlugin(p); } catch (e) { recordError(id, e); }
@@ -232,28 +232,28 @@ function toPlugin(info: UserPluginInfo): Plugin {
     } as Plugin;
 }
 
-export function isVencordFile(info: UserPluginInfo) {
-    return !!info.folder || /\.(ts|tsx|jsx)$/i.test(info.file) || detectFormat(info.code) === "vencord";
+export function isBludCoreFile(info: UserPluginInfo) {
+    return !!info.folder || /\.(ts|tsx|jsx)$/i.test(info.file) || detectFormat(info.code) === "bludcore";
 }
 
-export function vencordPluginOf(file: string): any {
-    const plugins = (window as any).Vencord?.Plugins?.plugins ?? {};
+export function bludcorePluginOf(file: string): any {
+    const plugins = (window as any).BludCore?.Plugins?.plugins ?? {};
     return Object.values(plugins).find((x: any) => x?.__bludFile === file);
 }
 
-export function forgetVencordPlugin(file: string) {
-    const p = vencordPluginOf(file);
-    if (p) unregisterVencordPlugin(p.name);
+export function forgetBludCorePlugin(file: string) {
+    const p = bludcorePluginOf(file);
+    if (p) unregisterBludCorePlugin(p.name);
 }
 
-async function startVencord(id: string, info: UserPluginInfo, h: Health) {
-    const v = (window as any).Vencord;
-    Object.assign(h, { status: "starting", format: "vencord", startedAt: Date.now(), startError: undefined, errors: [], warnings: [] });
+async function startBludCore(id: string, info: UserPluginInfo, h: Health) {
+    const v = (window as any).BludCore;
+    Object.assign(h, { status: "starting", format: "bludcore", startedAt: Date.now(), startError: undefined, errors: [], warnings: [] });
     emit();
     if (!v?.Plugins) return fail(id, "Les plugins avancés ne sont pas encore chargés : redémarre BludCord (Ctrl+R).");
 
-    let p = vencordPluginOf(info.file);
-    if (p && p.__bludCode !== info.code) { unregisterVencordPlugin(p.name); p = null; }
+    let p = bludcorePluginOf(info.file);
+    if (p && p.__bludCode !== info.code) { unregisterBludCorePlugin(p.name); p = null; }
     const early = (window as any).__bludEarly?.[id];
 
     if (!p) {
@@ -277,7 +277,7 @@ async function startVencord(id: string, info: UserPluginInfo, h: Health) {
         if (!got.ok) return fail(id, got.error);
         p = got.value;
         if (p && typeof p === "object") p.__bludCode = info.code;
-        try { h.warnings.push(...registerVencordPlugin(p, info.file, true, false)); }
+        try { h.warnings.push(...registerBludCorePlugin(p, info.file, true, false)); }
         catch (e: any) { return fail(id, String(e?.message ?? e)); }
         const unknown = missingImports().filter(m => !before.has(m));
         if (unknown.length) h.warnings.push("Imports non reconnus (remplacés au mieux) : " + unknown.join(", "));
@@ -328,7 +328,7 @@ export async function loadUserPlugins() {
         const p = toPlugin(info);
         register(p);
         const h = getHealth(p.id);
-        h.format = isVencordFile(info) ? "vencord" : detectFormat(info.code);
+        h.format = isBludCoreFile(info) ? "bludcore" : detectFormat(info.code);
         if (!pluginEnabled(p)) h.status = "off";
         startOne(p);
     }

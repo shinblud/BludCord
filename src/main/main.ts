@@ -15,8 +15,8 @@ let win: BrowserWindow | null = null;
 
 const configPath = () => path.join(app.getPath("userData"), "bludcord.json");
 type Account = { id: string; name: string };
-type Config = { intro: boolean; vencord: boolean; accounts: Account[]; accountsOn: boolean };
-const DEFAULT_CONFIG: Config = { intro: true, vencord: true, accounts: [], accountsOn: false };
+type Config = { intro: boolean; bludcore: boolean; accounts: Account[]; accountsOn: boolean };
+const DEFAULT_CONFIG: Config = { intro: true, bludcore: true, accounts: [], accountsOn: false };
 function readConfig(): Config {
     try { return { ...DEFAULT_CONFIG, ...JSON.parse(fs.readFileSync(configPath(), "utf8")) }; }
     catch { return { ...DEFAULT_CONFIG }; }
@@ -101,10 +101,10 @@ function createMain(withIntro: boolean) {
     });
 
     const css = fs.readFileSync(path.join(__dirname, "renderer.css"), "utf8");
-    const vencordCss = readConfig().vencord ? fs.readFileSync(path.join(__dirname, "vencord", "browser.css"), "utf8") : "";
+    const bludcoreCss = readConfig().bludcore ? fs.readFileSync(path.join(__dirname, "bludcore", "browser.css"), "utf8") : "";
     win.webContents.on("dom-ready", () => {
         win?.webContents.insertCSS(css).catch(() => {});
-        if (vencordCss) win?.webContents.insertCSS(vencordCss).catch(() => {});
+        if (bludcoreCss) win?.webContents.insertCSS(bludcoreCss).catch(() => {});
     });
 
     win.on("page-title-updated", (e) => { e.preventDefault(); win?.setTitle("BludCord"); });
@@ -151,17 +151,16 @@ const CSP_ALLOW: Record<string, string[]> = {
     "api.github.com": C, "avatars.githubusercontent.com": I,
     "ws.audioscrobbler.com": C, "musicbrainz.org": C, "*.listenbrainz.org": C, "coverartarchive.org": C, "archive.org": C, "*.archive.org": C,
     "translate-pa.googleapis.com": C, "translate.googleapis.com": C,
-    "*.vencord.dev": I, "manti.vendicated.dev": I, "decor.fieryflames.dev": C, "ugc.decor.fieryflames.dev": I,
+    "decor.fieryflames.dev": C, "ugc.decor.fieryflames.dev": I,
     "sponsor.ajay.app": C, "dearrow-thumb.ajay.app": I, "usrbg.is-hardly.online": I, "icons.duckduckgo.com": I,
     "*.tenor.com": IM, "*.tenor.co": IM, "*.giphy.com": IM, "static.klipy.com": IM,
-    "equicord.org": I, "*.equicord.org": I,
     "api.spotify.com": C, "*.scdn.co": IM, "*.sndcdn.com": IM, "*.mzstatic.com": I, "audio-ssl.itunes.apple.com": IM,
     "*.tidal.com": IM, "embed.tidal.com": ["frame-src"], "lyrica.thororen.com": C, "dc.songspotlight.nexpid.xyz": C,
     "api.stats.fm": C, "timezone.creations.works": C, "openrouter.ai": C, "embed.sammcheese.net": C, "encrypting.host": C,
     "api.thecatapi.com": C, "api.thedogapi.com": C, "www.reddit.com": C, "nekos.best": C,
     "huggingface.co": C, "*.huggingface.co": C, "*.hf.co": C,
     "st.ayaka.one": I, "placeholder.nin0.dev": I, "twemoji.maxcdn.com": I, "shiggy.thororen.com": I,
-    "gb.obamabot.me": I, "nekocord.dev": I, "paicord.llsc12.me": I, "file.coffee": I, "backend.aliucord.com": I, "sysspa.alyxia.dev": I
+    "gb.obamabot.me": I, "file.coffee": I, "sysspa.alyxia.dev": I
 };
 
 function patchCsp(value: string): string {
@@ -207,7 +206,7 @@ function setupSession() {
         cb({ requestHeaders: hd });
     });
 
-    ses.webRequest.onBeforeRequest({ urls: ["https://badges.vencord.dev/*", "https://badge.equicord.org/*", "https://badges.equicord.org/*"] },
+    ses.webRequest.onBeforeRequest({ urls: ["https://bludcord.invalid/*"] },
         (_d, cb) => cb({ cancel: true }));
 
     ses.webRequest.onHeadersReceived({ urls: ["https://discord.com/*"] }, (d, cb) => {
@@ -718,7 +717,7 @@ function setupIpc() {
     ipcMain.on("bludcord:get-config-sync", e => {
         e.returnValue = win && e.sender === win.webContents ? { ...readConfig(), pluginsDir: ensurePluginsDir() } : null;
     });
-    handle("bludcord:set-vencord", (_e, v: boolean) => { writeConfig({ ...readConfig(), vencord: !!v }); return !!v; });
+    handle("bludcord:set-bludcore", (_e, v: boolean) => { writeConfig({ ...readConfig(), bludcore: !!v }); return !!v; });
     handle("bludcord:get-intro", () => readConfig().intro);
     handle("bludcord:set-intro", (_e, v: boolean) => { writeConfig({ ...readConfig(), intro: !!v }); return !!v; });
     handle("bludcord:download-video", (e, url: string) => downloadVideo(e.sender, String(url)));

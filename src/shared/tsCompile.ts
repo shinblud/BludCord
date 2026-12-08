@@ -3,7 +3,7 @@ import { transform } from "sucrase";
 export type SourceKind = "ts" | "tsx" | "js";
 
 export function looksTypeScript(code: string): boolean {
-    return /^\s*import\s[\s\S]*?from\s*["']@(utils|api|webpack|components|vencord|equicord)/m.test(code) ||
+    return /^\s*import\s[\s\S]*?from\s*["']@(utils|api|webpack|components|bludcore|bludplus)/m.test(code) ||
         /\binterface\s+\w+\s*\{|\btype\s+\w+\s*=|:\s*(string|number|boolean|any|void|unknown|never)\b[\s,;)=|]|\bas\s+(const|any|string|number)\b|\bimport\s+type\b/.test(code);
 }
 
@@ -95,9 +95,9 @@ export function moduleBody(js: string): string {
 const exports = {}; const module = { exports };
 const require = window.__bludRequire;
 const React = require("react").default;
-const IS_WEB = true, IS_DISCORD_DESKTOP = false, IS_VESKTOP = false, IS_EQUIBOP = false, IS_DEV = false,
+const IS_WEB = true, IS_DISCORD_DESKTOP = false, IS_BLUDDESK = false, IS_BLUDBOP = false, IS_DEV = false,
       IS_STANDALONE = true, IS_UPDATER_DISABLED = true, IS_REPORTER = false, IS_COMPANION_TEST = false, VERSION = "BludCord";
-${js}
+${js.replace(/\bIS_(?!WEB\b|DISCORD_DESKTOP\b|BLUDDESK\b|BLUDBOP\b|DEV\b|STANDALONE\b|UPDATER_DISABLED\b|REPORTER\b|COMPANION_TEST\b)[A-Z]+(?:_[A-Z]+)*\b/g, "false")}
 ;const __m = module.exports;
 return (__m && __m.default) || exports.default || __m;`;
 }

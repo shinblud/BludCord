@@ -1,6 +1,6 @@
 import { FakeCamera, FakeDeafen, FakeStream } from "./plugins/fakeVoice";
 import { MicStereo, Stereo } from "./plugins/stereo";
-import "./core/vencordCompat";
+import "./core/bludcoreCompat";
 import { Native } from "./core/native";
 import { register, startEnabled } from "./core/plugins";
 import { Modules } from "./core/webpack";
@@ -42,7 +42,7 @@ register(
 };
 
 function boot() {
-    if (Native && !Native.vencordLoaded) Native.setVencord(true).then(() => toast("Redémarre BludCord (Ctrl+R) pour afficher la page Plugins.", "info", 8000));
+    if (Native && !Native.bludcoreLoaded) Native.setBludCore(true).then(() => toast("Redémarre BludCord (Ctrl+R) pour afficher la page Plugins.", "info", 8000));
     startTitlebar();
     startFrenchify();
     startSettingsTweaks();

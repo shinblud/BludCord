@@ -41,7 +41,7 @@ function lazy(key: string, filter: (m: any) => boolean) {
 const fn = (m: any, ...keys: string[]) => keys.every(k => typeof m?.[k] === "function");
 
 const common = (name: string) => {
-    try { return (window as any).Vencord?.Webpack?.Common?.[name] ?? null; } catch { return null; }
+    try { return (window as any).BludCore?.Webpack?.Common?.[name] ?? null; } catch { return null; }
 };
 
 export const Modules = {

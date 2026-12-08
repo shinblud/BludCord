@@ -1,10 +1,10 @@
 
-export type PluginFormat = "bludcord" | "betterdiscord" | "vencord" | "script";
+export type PluginFormat = "bludcord" | "bludbeta" | "bludcore" | "script";
 
 export const FORMAT_LABEL: Record<PluginFormat, string> = {
     bludcord: "BludCord",
-    betterdiscord: "Module JS",
-    vencord: "Plugin avancé",
+    bludbeta: "Module JS",
+    bludcore: "Plugin avancé",
     script: "Script"
 };
 
@@ -14,9 +14,9 @@ function stripMeta(code: string) { return code.replace(META_LINE, ""); }
 
 export function detectFormat(code: string): PluginFormat {
     const c = stripMeta(code);
-    if (/\bmodule\.exports\s*=|\bexports\.default\s*=/.test(c)) return "betterdiscord";
-    if (/\bdefinePlugin\s*\(|^\s*export\s+default\b|^\s*import\s[\s\S]*?from\s*["']@(utils|api|webpack|components)/m.test(c)) return "vencord";
-    if (/\binterface\s+\w+\s*\{|^\s*import\s+type\b|:\s*(string|number|boolean|void)\s*[,;)=]/m.test(c)) return "vencord";
+    if (/\bmodule\.exports\s*=|\bexports\.default\s*=/.test(c)) return "bludbeta";
+    if (/\bdefinePlugin\s*\(|^\s*export\s+default\b|^\s*import\s[\s\S]*?from\s*["']@(utils|api|webpack|components)/m.test(c)) return "bludcore";
+    if (/\binterface\s+\w+\s*\{|^\s*import\s+type\b|:\s*(string|number|boolean|void)\s*[,;)=]/m.test(c)) return "bludcore";
     if (/^\s*return\s*[{(]|^\s*return\s+\w/m.test(c)) return "bludcord";
     return "script";
 }
@@ -57,7 +57,7 @@ function adaptInner(code: string): { body: string; format: PluginFormat; warning
 
     if (format === "bludcord") return { body: src, format, warnings };
 
-    if (format === "betterdiscord") {
+    if (format === "bludbeta") {
         const meta = detectMeta(code);
         return {
             format, warnings,
@@ -76,7 +76,7 @@ return {
         };
     }
 
-    if (format === "vencord") {
+    if (format === "bludcore") {
         if (/\bpatches\s*:/.test(src)) warnings.push("Les « patches » ne sont pas pris en charge : seules les parties start/stop et flux fonctionnent.");
         if (/:\s*(string|number|boolean|any)\b|\binterface\s+\w+|<\w+>\(/.test(src)) warnings.push("Ce plugin semble écrit en TypeScript : seul le JavaScript est accepté.");
         const body = src
@@ -91,7 +91,7 @@ let __def;
 const definePlugin = p => p;
 const definePluginSettings = d => { const store = new Proxy({}, { get: (_, k) => api.storage.get("setting:" + String(k), d?.[k]?.default), set: (_, k, v) => (api.storage.set("setting:" + String(k), v), true) }); return { def: d, store, use: () => store }; };
 const __dev = new Proxy({}, { get: (_, k) => ({ name: String(k), id: 0n }) });
-const Devs = __dev, EquicordDevs = __dev;
+const Devs = __dev, BludPlusDevs = __dev;
 const OptionType = { STRING: 0, NUMBER: 1, BIGINT: 2, BOOLEAN: 3, SELECT: 4, SLIDER: 5, COMPONENT: 6, CUSTOM: 7 };
 ${body}
 ;const __p = __def || {};

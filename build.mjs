@@ -30,9 +30,9 @@ copyFileSync("assets/logo-64.png", "dist/logo-64.png");
 copyFileSync("assets/icon.png", "dist/icon.png");
 copyFileSync("src/renderer/style.css", "dist/renderer.css");
 
-mkdirSync("dist/vencord", { recursive: true });
+mkdirSync("dist/bludcore", { recursive: true });
 for (const f of ["browser.css", "LICENSE", "fr.json"]) {
-    copyFileSync(`vendor/bludcord-plus/${f}`, `dist/vencord/${f}`);
+    copyFileSync(`vendor/bludcord-plus/${f}`, `dist/bludcore/${f}`);
 }
 
 {
@@ -40,9 +40,9 @@ for (const f of ["browser.css", "LICENSE", "fr.json"]) {
     let js = readFileSync("vendor/bludcord-plus/browser.js", "utf8");
     let count = 0;
     for (const u of [
-        "https://equicord.org/assets/favicon.png",
-        "https://equicord.org/assets/icons/vencord/icon-light.png",
-        "https://equicord.org/assets/icons/equicord/modified.png"
+        "https://bludcord.invalid/assets/favicon.png",
+        "https://bludcord.invalid/assets/icons/bludcore/icon-light.png",
+        "https://bludcord.invalid/assets/icons/bludplus/modified.png"
     ]) {
         const n = js.split(u).length - 1;
         js = js.split(u).join(logo);
@@ -56,7 +56,7 @@ for (const f of ["browser.css", "LICENSE", "fr.json"]) {
         js = js.replace(all, `function ${fn}(e){return ${h}("img",{src:${JSON.stringify(logo)},alt:"BludCord",width:e?.width??24,height:e?.height??24,className:e?.className,style:{borderRadius:"50%",objectFit:"cover",...(e?.style||{})}});` + all.slice(`function ${fn}(e){`.length));
         count++;
     }
-    writeFileSync("dist/vencord/browser.js", js);
-    console.log(`Equicord : ${count} logo(s) remplacé(s) par BludCord`);
+    writeFileSync("dist/bludcore/browser.js", js);
+    console.log(`BludPlus : ${count} logo(s) remplacé(s) par BludCord`);
 }
 console.log("Build BludCord OK");

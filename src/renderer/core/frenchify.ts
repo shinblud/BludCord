@@ -2,11 +2,11 @@ import { Native } from "./native";
 import { getData, setData } from "./storage";
 
 const DICT: Record<string, string> = {
-    "Equicord Settings": "BludCord",
-    "Equicord": "Accueil",
-    "Equicord Plugin": "Plugin BludCord",
-    "Vencord Plugin": "Plugin BludCord",
-    "Modified Vencord Plugin": "Plugin BludCord modifié",
+    "BludPlus Settings": "BludCord",
+    "BludPlus": "Accueil",
+    "BludPlus Plugin": "Plugin BludCord",
+    "BludCore Plugin": "Plugin BludCord",
+    "Modified BludCore Plugin": "Plugin BludCord modifié",
     "User Plugin": "Plugin utilisateur",
     "Themes": "Thèmes",
     "Changelog": "Nouveautés",
@@ -14,7 +14,7 @@ const DICT: Record<string, string> = {
     "Backup & Restore": "Sauvegarde et restauration",
     "Plugins": "Plugins",
     "Support the Project": "Soutenir le projet",
-    "Please consider supporting the development of Equicord by donating!": "Tu peux soutenir le développement du projet en faisant un don !",
+    "Please consider supporting the development of BludPlus by donating!": "Tu peux soutenir le développement du projet en faisant un don !",
     "Donate": "Faire un don",
     "Invite": "Inviter",
     "Quick Actions": "Actions rapides",
@@ -23,14 +23,14 @@ const DICT: Record<string, string> = {
     "Edit QuickCSS": "Modifier le QuickCSS",
     "View Source Code": "Voir le code source",
     "Client Settings": "Paramètres du client",
-    "Configure how Equicord behaves and integrates with Discord. These settings affect the Discord client's appearance and behavior.": "Règle le comportement de BludCord et son intégration à Discord. Ces réglages modifient l'apparence et le fonctionnement du client.",
+    "Configure how BludPlus behaves and integrates with Discord. These settings affect the Discord client's appearance and behavior.": "Règle le comportement de BludCord et son intégration à Discord. Ces réglages modifient l'apparence et le fonctionnement du client.",
     "You can customize where this settings section appears in Discord's settings menu by configuring the": "Tu peux choisir où cette section apparaît dans les paramètres de Discord via le",
     "Settings Plugin": "plugin Settings",
     "Enable Custom CSS": "Activer le CSS personnalisé",
     "Apply your configured QuickCSS": "Applique ton QuickCSS",
     "Block Discord Analytics": "Bloquer les statistiques de Discord",
     "Block Discord's tracking analytics": "Bloque le pistage statistique de Discord",
-    "Settings for Notifications sent by Vencord. This does NOT include Discord notifications (messages, etc)": "Réglages des notifications envoyées par BludCord. Les notifications de Discord (messages, etc.) ne sont PAS concernées.",
+    "Settings for Notifications sent by BludCore. This does NOT include Discord notifications (messages, etc)": "Réglages des notifications envoyées par BludCord. Les notifications de Discord (messages, etc.) ne sont PAS concernées.",
     "Notification Settings": "Paramètres des notifications",
     "View Notification Log": "Voir l'historique des notifications",
     "Plugin Management": "Gestion des plugins",
@@ -78,9 +78,9 @@ const DICT: Record<string, string> = {
     "Enable Online Themes": "Activer les thèmes en ligne",
     "Toggle online theme loading. When disabled, all online themes will be turned off and you won't be able to add new ones.": "Active ou coupe le chargement des thèmes en ligne. Désactivé, tous les thèmes en ligne sont coupés et tu ne peux plus en ajouter.",
     "Looking for themes? Check out": "Tu cherches des thèmes ? Va voir",
-    "BetterDiscord Themes": "les thèmes en ligne",
+    "BludBeta Themes": "les thèmes en ligne",
     "or search on": "ou cherche sur",
-    ". When downloading from BetterDiscord, click \"Download\" and place the .theme.css file into your themes folder.": ". Télécharge le fichier .theme.css et place-le dans ton dossier des thèmes.",
+    ". When downloading from BludBeta, click \"Download\" and place the .theme.css file into your themes folder.": ". Télécharge le fichier .theme.css et place-le dans ton dossier des thèmes.",
     "Add": "Ajouter",
     "Installed Themes": "Thèmes installés",
     "Manage your themes here. Local themes load from your themes folder, online themes from URLs. Themes with a cog wheel icon have customizable settings.": "Gère tes thèmes ici. Les thèmes locaux viennent de ton dossier des thèmes, les thèmes en ligne d'une adresse. Ceux avec une roue dentée ont des réglages.",
@@ -95,24 +95,24 @@ const DICT: Record<string, string> = {
     "Check the repository for new commits, plugin updates, and code changes. This will compare your current version with the latest available and show you what's new.": "Vérifie le dépôt pour de nouvelles modifications et mises à jour de plugins, et compare ta version à la plus récente.",
     "Repository Up to Date": "Dépôt à jour",
     "Repository": "Dépôt",
-    "This is the GitHub repository where Equicord fetches updates from.": "Dépôt GitHub d'où viennent les mises à jour des plugins.",
+    "This is the GitHub repository where BludPlus fetches updates from.": "Dépôt GitHub d'où viennent les mises à jour des plugins.",
     "Recent Changes": "Modifications récentes",
     "No commits available ahead of your current version. Click \"Fetch from Repository\" to check for new changes.": "Aucune modification plus récente que ta version. Clique sur « Chercher les nouveautés » pour vérifier.",
-    "Equicord Cloud": "Cloud BludCord",
+    "BludPlus Cloud": "Cloud BludCord",
     "Cloud Integration": "Synchronisation cloud",
-    "Equicord's cloud integration allows you to sync your settings across multiple devices and Discord installations. Your data is securely stored and can be easily restored at any time.": "Le cloud permet de synchroniser tes réglages entre plusieurs appareils. Tes données sont stockées de façon sécurisée et peuvent être restaurées à tout moment.",
+    "BludPlus's cloud integration allows you to sync your settings across multiple devices and Discord installations. Your data is securely stored and can be easily restored at any time.": "Le cloud permet de synchroniser tes réglages entre plusieurs appareils. Tes données sont stockées de façon sécurisée et peuvent être restaurées à tout moment.",
     "We use our own": "Le service utilisé est",
-    "Equicloud backend": "le serveur cloud BludCord",
+    "BludCloud backend": "le serveur cloud BludCord",
     "with enhanced features. View our": ", avec des fonctions en plus. Consulte la",
     "privacy policy": "politique de confidentialité",
-    "to see what we store and how we use your data. Equicloud is BSD 3.0 licensed, so you can self-host if preferred.": "pour savoir ce qui est stocké et comment. Tu peux aussi héberger ton propre serveur.",
+    "to see what we store and how we use your data. BludCloud is BSD 3.0 licensed, so you can self-host if preferred.": "pour savoir ce qui est stocké et comment. Tu peux aussi héberger ton propre serveur.",
     "Enable Cloud Integration": "Activer le cloud",
     "Connect to the cloud backend for settings synchronization. This will request authorization if you haven't set up cloud integration yet.": "Connecte-toi au serveur cloud pour synchroniser tes réglages. Une autorisation te sera demandée la première fois.",
     "Cloud Backend": "Serveur cloud",
-    "Choose which cloud backend to use for storing your settings. You can switch between Equicord's and Vencord's cloud services, or use a self-hosted instance.": "Choisis le serveur qui stocke tes réglages : un des serveurs proposés, ou ton propre serveur.",
+    "Choose which cloud backend to use for storing your settings. You can switch between BludPlus's and BludCore's cloud services, or use a self-hosted instance.": "Choisis le serveur qui stocke tes réglages : un des serveurs proposés, ou ton propre serveur.",
     "Reauthorize": "Autoriser à nouveau",
     "Settings Sync": "Synchronisation des réglages",
-    "Synchronize your Equicord settings to the cloud. This makes it easy to keep your configuration consistent across multiple devices without manual import/export.": "Synchronise tes réglages BludCord dans le cloud pour garder la même configuration sur tous tes appareils, sans import/export manuel.",
+    "Synchronize your BludPlus settings to the cloud. This makes it easy to keep your configuration consistent across multiple devices without manual import/export.": "Synchronise tes réglages BludCord dans le cloud pour garder la même configuration sur tous tes appareils, sans import/export manuel.",
     "Enable Settings Sync": "Activer la synchronisation",
     "When enabled, your settings can be synced to and from the cloud. Use the actions below to manually sync.": "Une fois activée, tes réglages peuvent être envoyés vers le cloud ou récupérés. Utilise les boutons ci-dessous.",
     "Sync Rules for This Device": "Règles de synchronisation de cet appareil",
@@ -127,7 +127,7 @@ const DICT: Record<string, string> = {
     "Permanently delete all your data from the cloud. This action cannot be undone and will remove all synced settings and any other data stored on the cloud backend.": "Supprime définitivement toutes tes données du cloud. C'est irréversible : tous les réglages synchronisés et autres données stockées seront effacés.",
     "Delete Cloud Settings": "Supprimer les réglages du cloud",
     "Delete Cloud Account": "Supprimer le compte cloud",
-    "Import and export your Equicord settings as a JSON file. This allows you to easily transfer your settings to another device, or recover them after reinstalling Equicord or Discord.": "Importe et exporte tes réglages BludCord dans un fichier JSON, pour les transférer sur un autre appareil ou les récupérer après une réinstallation.",
+    "Import and export your BludPlus settings as a JSON file. This allows you to easily transfer your settings to another device, or recover them after reinstalling BludPlus or Discord.": "Importe et exporte tes réglages BludCord dans un fichier JSON, pour les transférer sur un autre appareil ou les récupérer après une réinstallation.",
     "Importing a settings file will overwrite your current settings. Make sure to export a backup first if you want to keep your current configuration.": "Importer un fichier remplace tes réglages actuels. Exporte d'abord une sauvegarde si tu veux les garder.",
     "What's included in a backup": "Contenu d'une sauvegarde",
     "• Custom QuickCSS": "• QuickCSS personnalisé",
@@ -171,7 +171,7 @@ let pluginNames = new Set<string>();
 
 function rebrand(s: string): string {
     if (/\w\/\w|https?:|\.dev\b|\.org\b/.test(s)) return s;
-    return s.replace(/\bEquicloud\b/g, "cloud BludCord").replace(/\b(Equicord|Vencord|BetterDiscord|LightCord|Lightcord|Vesktop)(?!\/)/g, "BludCord");
+    return s.replace(/\bBludCloud\b/g, "cloud BludCord").replace(/\b(BludPlus|BludCore|BludBeta|BludKappa|BludDesk)(?!\/)/g, "BludCord");
 }
 
 function shouldSkip(t: string): boolean {
@@ -225,7 +225,7 @@ function processRoot(root: Element) {
 function roots(): Element[] {
     const out: Element[] = [];
     const sec = [...document.querySelectorAll('[class*="navScroller_"] li[class*="section_"]')]
-        .find(s => /Equicord Settings|Equicord|BludCord/.test(s.textContent ?? "") && s.querySelector('li[class*="itemContainer_"]') && !s.querySelector(".bc-settings-entry"));
+        .find(s => /BludPlus Settings|BludPlus|BludCord/.test(s.textContent ?? "") && s.querySelector('li[class*="itemContainer_"]') && !s.querySelector(".bc-settings-entry"));
     if (sec) out.push(sec);
     document.querySelectorAll("section.vc-settings-tab").forEach(t => out.push(t.closest('[class*="content_"]') ?? t));
     document.querySelectorAll('[class*="vc-"][class*="modal"], [class*="vc-"][role="dialog"], [class*="eq-"][class*="modal"]').forEach(m => out.push(m.closest('[role="dialog"]') ?? m));
@@ -253,7 +253,7 @@ async function runQueue() {
 
 function pass() {
     if (!pluginNames.size) {
-        try { pluginNames = new Set(Object.keys((window as any).Vencord?.Plugins?.plugins ?? {})); } catch {}
+        try { pluginNames = new Set(Object.keys((window as any).BludCore?.Plugins?.plugins ?? {})); } catch {}
     }
     for (const r of roots()) processRoot(r);
     if (pending.size) runQueue();
@@ -261,7 +261,7 @@ function pass() {
 
 export function startFrenchify() {
     try {
-        for (const p of Object.values((window as any).Vencord?.Plugins?.plugins ?? {}) as any[]) {
+        for (const p of Object.values((window as any).BludCore?.Plugins?.plugins ?? {}) as any[]) {
             const fr = PLUGIN_FR[p.description?.trim?.()];
             if (fr) p.description = fr;
             if (typeof p.description === "string") p.description = rebrand(p.description);

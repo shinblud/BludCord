@@ -38,7 +38,7 @@ function compilePluginSource(code: string, file: string): { js: string } | { err
     return compile(code, file);
 }
 
-const config = (ipcRenderer.sendSync("bludcord:get-config-sync") ?? { intro: false, vencord: false, pluginsDir: "" }) as { intro: boolean; vencord: boolean; pluginsDir: string };
+const config = (ipcRenderer.sendSync("bludcord:get-config-sync") ?? { intro: false, bludcore: false, pluginsDir: "" }) as { intro: boolean; bludcore: boolean; pluginsDir: string };
 
 let dropped: { paths: string[]; at: number } = { paths: [], at: 0 };
 window.addEventListener("drop", e => {
@@ -52,8 +52,8 @@ contextBridge.exposeInMainWorld("BludNative", {
     translate: (text: string, lang: string) => ipcRenderer.invoke("bludcord:translate", text, lang),
     getIntro: () => ipcRenderer.invoke("bludcord:get-intro"),
     setIntro: (v: boolean) => ipcRenderer.invoke("bludcord:set-intro", v),
-    setVencord: (v: boolean) => ipcRenderer.invoke("bludcord:set-vencord", v),
-    vencordLoaded: !!config?.vencord,
+    setBludCore: (v: boolean) => ipcRenderer.invoke("bludcord:set-bludcore", v),
+    bludcoreLoaded: !!config?.bludcore,
     downloadVideo: (url: string) => ipcRenderer.invoke("bludcord:download-video", url),
     onVideoProgress: (cb: (d: { text: string; pct?: number }) => void) => {
         const h = (_e: unknown, d: any) => cb(d);
@@ -81,7 +81,7 @@ contextBridge.exposeInMainWorld("BludNative", {
         ipcRenderer.on("bludcord:accounts-changed", h);
         return () => ipcRenderer.removeListener("bludcord:accounts-changed", h);
     },
-    frStrings: (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "vencord", "fr.json"), "utf8")); } catch { return {}; } })(),
+    frStrings: (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "bludcore", "fr.json"), "utf8")); } catch { return {}; } })(),
     logoUrl: (() => { try { return "data:image/png;base64," + fs.readFileSync(path.join(__dirname, "logo-64.png")).toString("base64"); } catch { return ""; } })(),
     listPlugins: () => ipcRenderer.invoke("bludcord:plugins-list"),
     savePlugin: (oldFile: string | null, name: string, description: string, code: string, ext?: string) =>
@@ -149,25 +149,25 @@ webFrame.executeJavaScript(`(() => { try {
 
 inject("renderer.js");
 
-if (config?.vencord) {
+if (config?.bludcore) {
     webFrame.executeJavaScript(`(() => { try {
         const b = ${JSON.stringify(BLOCKED)};
-        const s = JSON.parse(localStorage.getItem("EquicordSettings") || "{}");
+        const s = JSON.parse(localStorage.getItem("BludPlusSettings") || "{}");
         const o = typeof s === "string" ? JSON.parse(s) : s;
         o.plugins = o.plugins || {};
         for (const n of b) o.plugins[n] = Object.assign({}, o.plugins[n], { enabled: false });
-        o.plugins.ShowBadgesInChat = Object.assign({}, o.plugins.ShowBadgesInChat, { showEquicordContributor: false, showEquicordDonor: false, showVencordContributor: false, showVencordDonor: false });
-        localStorage.setItem("EquicordSettings", JSON.stringify(o));
-    } catch (e) { console.error("[BludCord] garde Equicord", e); } })();`);
-    inject(path.join("vencord", "browser.js"));
+        o.plugins.ShowBadgesInChat = Object.assign({}, o.plugins.ShowBadgesInChat, { showBludPlusContributor: false, showBludPlusDonor: false, showBludCoreContributor: false, showBludCoreDonor: false });
+        localStorage.setItem("BludPlusSettings", JSON.stringify(o));
+    } catch (e) { console.error("[BludCord] garde BludPlus", e); } })();`);
+    inject(path.join("bludcore", "browser.js"));
     webFrame.executeJavaScript(`(() => { try {
-        const p = window.Vencord && window.Vencord.Plugins && window.Vencord.Plugins.plugins;
+        const p = window.BludCore && window.BludCore.Plugins && window.BludCore.Plugins.plugins;
         if (p) for (const n of ${JSON.stringify(BLOCKED)}) delete p[n];
-    } catch (e) { console.error("[BludCord] garde Equicord", e); } })();`);
-    registerEarlyVencordPlugins();
+    } catch (e) { console.error("[BludCord] garde BludPlus", e); } })();`);
+    registerEarlyBludCorePlugins();
 }
 
-function registerEarlyVencordPlugins() {
+function registerEarlyBludCorePlugins() {
     let enabled: Record<string, boolean> = {};
     try { enabled = JSON.parse(localStorage.getItem("bludcord:settings") || "{}").enabled || {}; } catch {}
     let files: string[] = [];
@@ -187,7 +187,7 @@ function registerEarlyVencordPlugins() {
             code = folderCode(fs.readFileSync(path.join(root, entry), "utf8"), folderSignature(root, list));
         } else {
             try { code = fs.readFileSync(path.join(config.pluginsDir, file), "utf8"); } catch { continue; }
-            if (!/\.(ts|tsx|jsx)$/i.test(file) && detectFormat(code) !== "vencord") continue;
+            if (!/\.(ts|tsx|jsx)$/i.test(file) && detectFormat(code) !== "bludcore") continue;
         }
         const id = "user:" + file;
         const out = compilePluginSource(code, file);
@@ -201,7 +201,7 @@ function registerEarlyVencordPlugins() {
             try {
                 const p = (function () {\n${moduleBody(out.js)}\n})();
                 p.__bludCode = ${JSON.stringify(code)};
-                const notes = window.__bludRegisterVencordPlugin(p, ${JSON.stringify(file)}, ${!!enabled[id]}, true);
+                const notes = window.__bludRegisterBludCorePlugin(p, ${JSON.stringify(file)}, ${!!enabled[id]}, true);
                 early[${key}] = { ok: true, name: p.name, notes };
             } catch (e) { early[${key}] = { ok: false, error: String((e && e.stack) || e) }; }
         })();

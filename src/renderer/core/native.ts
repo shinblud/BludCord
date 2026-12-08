@@ -10,8 +10,8 @@ export interface BludNativeApi {
     installUpdate(): Promise<void>;
     onUpdateProgress(cb: (pct: number) => void): () => void;
     onUpdateMenu(cb: () => void): void;
-    setVencord(v: boolean): Promise<boolean>;
-    vencordLoaded: boolean;
+    setBludCore(v: boolean): Promise<boolean>;
+    bludcoreLoaded: boolean;
     reload(): void;
     setTitlebarColors(bg: string, fg: string): void;
     accountsList(): Promise<{ id: string; name: string; running: boolean; loggedIn: boolean }[]>;

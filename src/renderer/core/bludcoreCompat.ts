@@ -1,4 +1,4 @@
-const V = () => (window as any).Vencord;
+const V = () => (window as any).BludCore;
 const missing = new Set<string>();
 
 const OptionType = { STRING: 0, NUMBER: 1, BIGINT: 2, BOOLEAN: 3, SELECT: 4, SLIDER: 5, COMPONENT: 6, CUSTOM: 7 };
@@ -6,13 +6,19 @@ const StartAt = { Init: "Init", DOMContentLoaded: "DOMContentLoaded", WebpackRea
 const ReporterTestable = { None: 1, Start: 2, Patches: 4, FluxEvents: 8, ContextMenu: 16 };
 const definePlugin = (p: any) => p;
 
+function devs(named: any) {
+    return new Proxy({}, { get: (_t, n: any) => named?.Devs?.[n] ?? named?.BludPlusDevs?.[n] ?? { name: String(n), id: 0n } });
+}
+
 function esm(named: Record<string, any>, def?: any) {
     return new Proxy({ __esModule: true }, {
         get(t: any, k) {
             if (k === "__esModule") return true;
             if (k === "default") return def !== undefined ? def : named;
             if (k in t) return t[k];
-            return named?.[k as any];
+            const val = named?.[k as any];
+            if (val === undefined && typeof k === "string" && /Devs$/.test(k)) return devs(named);
+            return val;
         },
         has(_t, k) { return k === "__esModule" || k === "default" || (named != null && k in named); }
     });
@@ -52,7 +58,7 @@ export function bludRequire(name: string): any {
         const U = v?.Util ?? {};
         return esm({ ...U, OptionType, StartAt, definePlugin }, U[last]);
     }
-    if (name.startsWith("@vencord/discord-types") || name.startsWith("discord-types") || name.startsWith("@types/")) return esm({});
+    if (/^@[\w-]+\/discord-types/.test(name) || name.startsWith("discord-types") || name.startsWith("@types/")) return esm({});
     if (/\.(css|scss)(\?managed)?$/.test(name) || name.endsWith("?managed")) {
         missing.add(name);
         return esm({}, "");
@@ -67,7 +73,7 @@ export function bludRequire(name: string): any {
 
 export function missingImports() { return [...missing]; }
 
-export function registerVencordPlugin(p: any, file: string, enabled: boolean, early: boolean): string[] {
+export function registerBludCorePlugin(p: any, file: string, enabled: boolean, early: boolean): string[] {
     const v = V();
     if (!p || typeof p !== "object" || !p.name) throw new Error("Le plugin doit exporter « export default definePlugin({ name, … }) ».");
     const notes: string[] = [];
@@ -93,7 +99,7 @@ export function registerVencordPlugin(p: any, file: string, enabled: boolean, ea
     return notes;
 }
 
-export function unregisterVencordPlugin(name: string) {
+export function unregisterBludCorePlugin(name: string) {
     const v = V();
     const p = v?.Plugins?.plugins?.[name];
     if (!p) return;
@@ -106,7 +112,7 @@ const pluginStyles = new Map<string, { name: string; auto: boolean }[]>();
 
 function pluginCss(pluginId: string, file: string, source: string, managed: boolean) {
     const name = `bludcord:${pluginId}:${file}`;
-    const map: Map<string, any> = ((window as any).VencordStyles ??= new Map());
+    const map: Map<string, any> = ((window as any).BludCoreStyles ??= new Map());
     const existing = map.get(name);
     if (existing) existing.source = source;
     else map.set(name, { name, source, classNames: {}, dom: null });
@@ -128,4 +134,4 @@ export function disablePluginStyles(pluginId: string) {
 
 (window as any).__bludPluginCss = pluginCss;
 (window as any).__bludRequire = bludRequire;
-(window as any).__bludRegisterVencordPlugin = registerVencordPlugin;
+(window as any).__bludRegisterBludCorePlugin = registerBludCorePlugin;
